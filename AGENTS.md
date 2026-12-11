@@ -19,6 +19,7 @@ Windows 上給 Path of Exile 玩家的日常自動化工具：健康/魔力監�
 | 路徑 | 對象 | 用途 |
 |---|---|---|
 | `docs/` | 使用者 | 使用者導向說明（使用說明、運作原理、GitHub Pages） |
+| `REAL_MACHINE_TEST.md` | 維護者 | 實機測試清單（Part A 功能回歸 + Part B 更新鏈兩輪實測） |
 | `CHANGELOG.md` | 開發者 | 版本記錄（**人工維護**；commitizen 不自動維護，勿用 `cz changelog`） |
 | `AGENTS.md` | AI agent | 本檔案 — 工作規範與流程 |
 
@@ -191,6 +192,8 @@ release.ps1 -Version 1.5.0
 * `latest_version.txt` / `latest_version_prerelease.txt` 一律以 **UTF-8 無 BOM** 寫入（Windows PowerShell 5.1 與 PowerShell 7 位元組完全一致）。帶 BOM 的版本檔會讓舊版 `_parse_version()` 解析失敗而偵測不到更新。
 
 ### 測試倉發版（`-TestRepo`，發版前實測）
+
+> 完整實機驗證步驟見 `REAL_MACHINE_TEST.md`（Part A 功能回歸 + Part B 更新鏈兩輪實測）。
 
 測試倉 `Sid-1996/PathofExile-Sid-GameTools_HealthMonitor_release-test` 與主倉 Releases 完全隔離。client 端更新源解析順序（`auto_update.py resolve_repo_url()`）：環境變數 `GTOOLS_UPDATE_REPO` → `%LOCALAPPDATA%\GameTools_HealthMonitor\update_repo_override.txt` → 主倉。override 檔放在使用者資料目錄，可活過 Velopack 更新。
 
