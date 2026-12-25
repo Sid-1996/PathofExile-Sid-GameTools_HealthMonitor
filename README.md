@@ -51,11 +51,11 @@
   </tr>
   <tr>
     <td><b>🎒 Inventory Automation</b><br>One-click clear · Fixed-point pickup · UI color recognition</td>
-    <td><b>🖱️ Auto Click</b><br>Toggle with Ctrl + Left Click</td>
+    <td><b>🖱️ Auto Click</b><br>Hold Ctrl + Left Click to auto-click</td>
   </tr>
   <tr>
     <td><b>⏱️ Skill Timers</b><br>Millisecond precision · Supports key combinations</td>
-    <td><b>⏸️ Global Control</b><br>F9 Pause · F12 Exit</td>
+    <td><b>⏸️ Global Control</b><br>F9 Pause · Ins Skill Timers · F12 Exit</td>
   </tr>
   <tr>
     <td><b>🎨 Dark / Light Theme</b><br>Full theme after restart · Saved in config</td>
@@ -106,6 +106,7 @@
 | `F6` | Pickup Sequence |
 | `F9` | Pause / Resume |
 | `F10` | Health Monitor Toggle |
+| `Ins` | Skill Timers Toggle |
 | `F12` | Exit |
 | `Ctrl + Click` | Auto Click |
 
@@ -177,7 +178,7 @@ Go to [Releases](https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMon
 ```
 src/
   app.py                     # Qt (PySide6) entry point
-  qt/                        # Qt GUI layer (main_window + 7 tabs, qfluentwidgets, dark/light theme)
+  qt/                        # Qt GUI layer (main_window + 8 tabs, qfluentwidgets, dark/light theme)
   monitor_analyzer.py        # Health/mana HSV analysis + triggers
   capture_utils.py           # Window capture (Windows.Graphics.Capture + mss fallback)
   image_utils.py             # Image drawing/resize/preview
@@ -190,7 +191,7 @@ src/
   usage_tracker.py           # Usage time tracking
   window_key_sender.py       # Window-focus key sending
   auto_update.py             # Velopack GithubSource update engine (main, >= v1.2.4-test)
-  updater_core.py            # Legacy update engine (transitional, removed in v1.4+)
+  updater_core.py            # Legacy update engine (transitional, pending removal)
   language_packs.json        # UI strings
 scripts/                     # One-click workflows
 tools/build.py               # Build pipeline (PyInstaller onedir + sidecar resources)

@@ -12,7 +12,7 @@ import warnings
 try:
     from _version import __version__ as APP_VERSION
 except ImportError:
-    APP_VERSION = "1.2.1"
+    APP_VERSION = "1.4.1"
 
 # Windows LANGID primary language: 0x04 = Chinese, 0x11 = Japanese
 _LANG_CHINESE = 0x04

@@ -53,11 +53,11 @@
   </tr>
   <tr>
     <td><b>🎒 背包自動化</b><br>一鍵清包 · 固定點取物 · UI 顏色辨識</td>
-    <td><b>🖱️ 自動連點</b><br>Ctrl + 左鍵切換</td>
+    <td><b>🖱️ 自動連點</b><br>按住 Ctrl + 左鍵連點</td>
   </tr>
   <tr>
     <td><b>⏱️ 技能計時器</b><br>毫秒級精度 · 支援組合鍵</td>
-    <td><b>⏸️ 全域控制</b><br>F9 暫停 · F12 離開</td>
+    <td><b>⏸️ 全域控制</b><br>F9 暫停 · Ins 技能計時器 · F12 離開</td>
   </tr>
   <tr>
     <td><b>🎨 深色 / 淺色主題</b><br>重新啟動完整套用 · 選擇會保存</td>
@@ -108,6 +108,7 @@
 | `F6` | 一鍵取物 / Pickup Sequence |
 | `F9` | 暫停 / Resume |
 | `F10` | 血量監控開關 / Health Monitor Toggle |
+| `Ins` | 技能計時器開關 / Skill Timers Toggle |
 | `F12` | 離開 / Exit |
 | `Ctrl + Click` | 自動連點 / Auto Click |
 
@@ -179,7 +180,7 @@ Run.bat
 ```
 src/
   app.py                     # Qt (PySide6) entry point
-  qt/                        # Qt GUI 層（main_window + 7 分頁，qfluentwidgets，深色/淺色主題）
+  qt/                        # Qt GUI 層（main_window + 8 分頁，qfluentwidgets，深色/淺色主題）
   monitor_analyzer.py        # Health/mana HSV analysis + triggers
   capture_utils.py           # 視窗擷取（Windows.Graphics.Capture + mss 降級）
   image_utils.py             # Image drawing/resize/preview
@@ -192,7 +193,7 @@ src/
   usage_tracker.py           # Usage time tracking
   window_key_sender.py       # Window-focus key sending
   auto_update.py             # Velopack GithubSource 更新引擎（主鏈，≥ v1.2.4-test）
-  updater_core.py            # Legacy update engine（過渡期保留，v1.4+ 刪除）
+  updater_core.py            # Legacy update engine（過渡期保留，待刪除）
   language_packs.json        # UI strings
 scripts/                     # One-click workflows
 tools/build.py               # Build pipeline (PyInstaller onedir + 旁置資源)
