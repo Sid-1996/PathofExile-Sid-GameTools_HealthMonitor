@@ -185,6 +185,54 @@ CHARM_MAP = [
     ".KCKKKKKKCK.",
     "..KKKKKKKK..",
 ]
+render(
+    "hero",
+    [
+        ".....KKKKKK......",
+        "....KDDDDDDK.....",
+        "...KDDDDDDDDK....",
+        "...KDDYYDDDK.....",
+        "...KDDDDDDDK.....",
+        "..KKDDDDDDDDKK...",
+        ".KDDCCCCCCCCDDK..",
+        ".KDCCCCCCCCCDSK..",
+        ".KDCCCCCCCCCDSK..",
+        ".KDCCCCCCCCCDDK..",
+        "..KCCCCCCCCCKG...",
+        "..KCCCCCCCCCK....",
+        "...KCCCCCCCK.....",
+        "...KCCK.KCCK.....",
+        "...KCCK.KCCK.....",
+        "...KKK...KKK.....",
+    ],
+    {"K": "#14100c", "D": "#39424a", "C": "#6b4a2b", "Y": "#e8c987", "S": "#cfd6dd", "G": "#e8b93e"},
+)
+
+render(
+    "monster",
+    [
+        ".....KKKKKKKKKKK.......",
+        "...KKGGGGGGGGGGGGGKK...",
+        "..KGGGGGGGGGGGGGGGGGK..",
+        ".KGGGGGGGGGGGGGGGGGGK..",
+        ".KGGYYYGGGGGGGGYYYGGK..",
+        ".KGGYYYGGGGGGGGYYYGGK..",
+        "..KGGGGKKKKKKKKKGGGGK..",
+        "..KGGGGKWWKWKWKGGGGK...",
+        "...KGGGGGGGGGGGGGGK....",
+        ".KKKKKKKKKKKKKKKKKKKK..",
+        "KGGGGGGGGGGGGGGGGGGGGK.",
+        "KWGGGGGGGGGGGGGGGGGGWK.",
+        ".KGGGGGGGGGGGGGGGGGGK..",
+        ".KGGGGKTTTTTTTTKGGGGK..",
+        "..KGGGKKTTTTTTKKGGGK...",
+        "..KGGK..........KGGK...",
+        "..KGGK..........KGGK...",
+        "..KKKK............KKKK.",
+    ],
+    {"K": "#14100c", "G": "#7a8a5f", "Y": "#ffe14d", "W": "#e8e2d0", "T": "#4a3220"},
+)
+
 render("charm-frost", CHARM_MAP, {"K": "#0d2438", "C": "#2e6fb0", "W": "#9fd4ff"})
 render("charm-ember", CHARM_MAP, {"K": "#33150a", "C": "#d95f1e", "W": "#ffb347"})
 

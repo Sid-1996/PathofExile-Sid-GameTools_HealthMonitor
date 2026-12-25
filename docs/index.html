@@ -348,6 +348,35 @@
     @media (max-width: 640px) {
       .px-orb, .orb-holder { width: 104px; height: 104px; }
     }
+    /* Battle stage */
+    .stage { position: relative; height: 132px; margin-bottom: 20px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: radial-gradient(ellipse at 50% 105%, rgba(200,170,110,.12), transparent 62%), linear-gradient(180deg, #171310, #0b0908); }
+    .stage::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: 12px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim), transparent); }
+    .stage-hint { position: absolute; top: 8px; left: 12px; font-size: .72rem; color: var(--text-muted); letter-spacing: 1px; z-index: 3; }
+    .actor { position: absolute; bottom: 12px; width: 94px; text-align: center; z-index: 2; }
+    .actor img { width: 100%; image-rendering: pixelated; filter: drop-shadow(0 6px 6px rgba(0,0,0,.65)); display: block; }
+    .hero-actor { left: 7%; }
+    .monster-actor { right: 7%; cursor: pointer; }
+    .monster-actor:hover img { filter: drop-shadow(0 6px 6px rgba(0,0,0,.65)) brightness(1.18); }
+    .monster-actor.attack { animation: monster-lunge .38s ease; }
+    @keyframes monster-lunge { 45% { transform: translateX(-52px) scale(1.07); } }
+    .monster-actor.hurt { animation: monster-hurt .3s ease; }
+    @keyframes monster-hurt { 35% { transform: translateX(10px); filter: brightness(2.2) sepia(1) hue-rotate(-45deg); } }
+    .monster-actor.dead { opacity: .5; filter: grayscale(1) brightness(.45); transform: rotate(-7deg) translateY(7px); pointer-events: none; }
+    .hero-actor.cast { animation: hero-cast .35s ease; }
+    @keyframes hero-cast { 45% { transform: translateX(22px); } }
+    .hero-actor.hurt { animation: hero-hurt .3s ease; }
+    @keyframes hero-hurt { 35% { transform: translateX(-8px); filter: brightness(2) sepia(1) hue-rotate(-45deg); } }
+    .stage.shake { animation: stage-shake .24s ease; }
+    @keyframes stage-shake { 25% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
+    .monster-hp { width: 78px; height: 7px; margin: 7px auto 4px; background: #241016; border: 1px solid #5c2b26; border-radius: 99px; overflow: hidden; }
+    .monster-hp i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #e0493a, #d29922); transition: width .3s ease; }
+    .monster-name { font-size: .75rem; color: #f0b3ab; font-family: var(--serif); letter-spacing: 1px; }
+    .dmg-num { position: absolute; z-index: 5; font-family: var(--serif); font-weight: 700; font-size: 1.15rem; pointer-events: none; text-shadow: 0 2px 6px rgba(0,0,0,.9); animation: dmg-float .85s ease-out forwards; }
+    .dmg-num.on-hero { color: #ff8a76; }
+    .dmg-num.on-monster { color: #ffd98a; }
+    @keyframes dmg-float { to { transform: translateY(-38px); opacity: 0; } }
+    @media (max-width: 640px) { .actor { width: 66px; } .stage { height: 112px; } }
+
     /* PoE-style tooltip */
     #pxTip { position: fixed; z-index: 450; width: 262px; pointer-events: none; opacity: 0; transform: translateY(5px); transition: opacity .18s, transform .18s; background: rgba(7,7,9,.97); border: 1px solid #8a744a; border-radius: 3px; box-shadow: 0 16px 44px rgba(0,0,0,.8); overflow: hidden; }
     #pxTip.show { opacity: 1; transform: none; }
@@ -627,6 +656,16 @@
     <p class="lead rv">這就是工具的核心玩法：持續讀取血球百分比，低於你設定的閾值就自動補血。拉看看閾值滑桿、按「巡航」讓它自己打一輪怪 —— 觸發時球體會亮紅警告。</p>
     <div class="sim-grid">
       <div class="sim-panel rv wide">
+        <div class="stage" id="stage">
+          <span class="stage-hint">戰鬥舞台 — 點怪普通攻擊 · 技能會打中它 · 它會撲上來咬你</span>
+          <div class="actor hero-actor" id="heroSprite"><img class="px-img" src="pixel/hero.png" alt="玩家角色（像素圖）"></div>
+          <div class="actor monster-actor" id="monsterSprite" tabindex="0" role="button" aria-label="攻擊腐屍蠻獸">
+            <div class="monster-hp"><i id="monsterHpBar"></i></div>
+            <img class="px-img" src="pixel/monster.png" alt="腐屍蠻獸（像素圖）">
+            <div class="monster-name">腐屍蠻獸</div>
+          </div>
+          <div id="fxLayer" style="position:absolute;inset:0;pointer-events:none"></div>
+        </div>
         <div class="hud-row">
           <div class="orb-wrap" id="orbHp">
             <div class="orb-holder"><canvas class="px-orb" id="cvHp" width="56" height="56" aria-label="生命球"></canvas><div class="val" id="valHp">100</div></div>
@@ -673,7 +712,7 @@
         <div class="sim-controls">
           <div>
             <div class="ctl-row">
-              <button type="button" class="sim-btn dmg" id="btnHit">💥 受傷 −18</button>
+              <button type="button" class="sim-btn dmg" id="btnHit">👹 讓怪撲咬 −18</button>
               <button type="button" class="sim-btn heal" id="btnHeal">🧪 喝生命藥水 +30</button>
               <button type="button" class="sim-btn" id="btnCruise" aria-pressed="false">🚶 自動巡航：關</button>
             </div>
@@ -1261,7 +1300,7 @@
     renderSim(); checkTrigger();
     if (hp === 0) { simLog("💀 <b>HP 歸零</b> — 模擬重置", "warn"); setTimeout(function () { hp = 100; mp = 100; armed = true; armedMp = true; renderSim(); simLog("✨ 已復活回滿狀態", "good"); }, 900); }
   }
-  document.getElementById("btnHit").addEventListener("click", function () { damage(18); });
+  document.getElementById("btnHit").addEventListener("click", function () { monsterAttack(18); });
   function flashHeal() { orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal"); }
   function doHeal() {
     var now = Date.now();
@@ -1310,10 +1349,10 @@
     if (cruise) {
       simLog("🚶 自動巡航開始 — 模擬持續受傷", "good");
       cruiseTimer = setInterval(function () {
-        damage(2 + Math.floor(Math.random() * 5));
+        monsterAttack(2 + Math.floor(Math.random() * 5));
         if (Math.random() < 0.4) { // 巡航會施放技能耗魔，魔力藥水自動觸發才看得到
           var ci = Math.floor(Math.random() * 4), cc = SKILL_COSTS[ci];
-          if (mp >= cc) { mp -= cc; simLog("✨ 巡航施放 <b>" + SKILLS[ci].name + "</b> · −" + cc + " MP"); renderSim(); checkTrigger(); }
+          if (mp >= cc) { mp -= cc; simLog("✨ 巡航施放 <b>" + SKILLS[ci].name + "</b> · −" + cc + " MP"); restartAnim(heroEl, "cast"); hurtMonster(SKILL_DMG[ci]); renderSim(); checkTrigger(); }
         }
         lifeCharges = Math.min(60, lifeCharges + 3); mpCharges = Math.min(60, mpCharges + 3);
         xp += 0.8 + Math.random() * 0.9;
@@ -1327,6 +1366,60 @@
   });
   simLog("🎯 監控迴圈就緒 — 按「自動巡航」或被打到低於 <b>35%</b> 看自動回復");
   renderSim();
+
+  /* ---------- Battle stage: monster attacks you, you hit back ---------- */
+  var stageEl = document.getElementById("stage"), heroEl = document.getElementById("heroSprite"),
+      monEl = document.getElementById("monsterSprite"), monBarEl = document.getElementById("monsterHpBar"),
+      fxLayerEl = document.getElementById("fxLayer");
+  var monsterHp = 100, monsterAlive = true;
+  var SKILL_DMG = [24, 18, 14, 30];
+  function spawnDmg(anchor, text, cls) {
+    if (!fxLayerEl || !anchor) return;
+    var s = document.createElement("span");
+    s.className = "dmg-num " + cls; s.textContent = text;
+    s.style.left = (anchor.offsetLeft + anchor.offsetWidth / 2 - 14 + (Math.random() * 24 - 12)) + "px";
+    s.style.top = Math.max(4, anchor.offsetTop - 8) + "px";
+    fxLayerEl.appendChild(s);
+    setTimeout(function () { s.remove(); }, 880);
+  }
+  function restartAnim(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function renderMonster() { if (monBarEl) monBarEl.style.width = monsterHp + "%"; }
+  function hurtMonster(dmg) {
+    if (!monsterAlive) { spawnDmg(monEl, "已死亡", "on-monster"); return; }
+    monsterHp = Math.max(0, monsterHp - dmg);
+    restartAnim(monEl, "hurt");
+    spawnDmg(monEl, "-" + dmg, "on-monster");
+    renderMonster();
+    if (monsterHp === 0) {
+      monsterAlive = false;
+      monEl.classList.add("dead");
+      lifeCharges = Math.min(60, lifeCharges + 10); mpCharges = Math.min(60, mpCharges + 10); xp += 8;
+      simLog("💀 <b>擊殺腐屍蠻獸！</b> 雙藥水蓄量 +10、EXP +8%", "good");
+      toast("💀 擊殺成功！藥水蓄量回復");
+      renderSim();
+      setTimeout(function () {
+        monsterHp = 100; monsterAlive = true;
+        monEl.classList.remove("dead"); renderMonster();
+        simLog("👹 另一隻腐屍蠻獸從黑暗中爬了出來…", "warn");
+      }, 1500);
+    }
+  }
+  function heroStrike(dmg) { restartAnim(heroEl, "cast"); hurtMonster(dmg); }
+  function monsterAttack(dmg) {
+    if (!monsterAlive) { simLog("👹 怪已死亡，等待重生…"); return; }
+    restartAnim(monEl, "attack");
+    setTimeout(function () { // 命中幀與撲咬峰值對齊（動畫 45% ≈ 170ms）
+      restartAnim(heroEl, "hurt");
+      restartAnim(stageEl, "shake");
+      spawnDmg(heroEl, "-" + dmg, "on-hero");
+      damage(dmg, "👹 腐屍蠻獸撲咬");
+    }, 170);
+  }
+  if (monEl) {
+    monEl.addEventListener("click", function () { heroStrike(12); });
+    monEl.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); heroStrike(12); } });
+  }
+  renderMonster();
 
   /* ---------- Pixel orbs (canvas liquid + generated glass sprite) ---------- */
   var glassImg = new Image(); glassImg.src = "pixel/orb-glass.png";
@@ -1393,6 +1486,7 @@
       if (mp < cost) { simLog("🔵 <b>" + s.name + "</b> 魔力不足（需要 " + cost + " MP）", "warn"); toast("🔵 魔力不足！喝點魔力藥水"); return; }
       mp -= cost;
       simLog("✨ 施放 <b>" + s.name + "</b> · <span style='color:#8fc0ff'>−" + cost + " MP</span>");
+      heroStrike(SKILL_DMG[i]);
       renderSim(); checkTrigger();
     });
   });
