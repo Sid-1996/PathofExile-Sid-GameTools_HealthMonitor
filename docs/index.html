@@ -12,6 +12,7 @@
   <meta name="author" content="Sid-1996">
   <meta name="language" content="zh-TW, en">
   <link rel="canonical" href="https://sid-1996.github.io/PathofExile-Sid-GameTools_HealthMonitor/">
+  <link rel="icon" href="og-image.png">
 
   <!-- Open Graph -->
   <meta property="og:type" content="software">
@@ -56,248 +57,494 @@
   }
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+
   <style>
     /* ===== Reset & Base ===== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #0d1117;
-      --bg-card: #161b22;
-      --bg-card-hover: #1c2333;
-      --border: #30363d;
-      --text: #e6edf3;
-      --text-muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-hover: #79c0ff;
-      --green: #3fb950;
+      --bg: #0b0a08;
+      --bg-2: #12100d;
+      --bg-card: #171410;
+      --bg-card-hover: #1f1a13;
+      --border: #2e2820;
+      --gold: #c8aa6e;
+      --gold-bright: #e8c987;
+      --gold-dim: #8a744a;
+      --text: #ede6d6;
+      --text-muted: #a2987f;
+      --accent: #c8aa6e;
+      --accent-hover: #e8c987;
+      --green: #7fae5a;
       --orange: #d29922;
-      --red: #f85149;
-      --radius: 8px;
-      --max-w: 960px;
+      --red: #d14b3f;
+      --mana: #4a7fc9;
+      --radius: 12px;
+      --max-w: 1040px;
+      --serif: "Cinzel", "Noto Serif TC", Georgia, "Microsoft JhengHei", serif;
     }
     html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { color: var(--accent-hover); text-decoration: underline; }
+    ::selection { background: var(--gold); color: #14100a; }
+    a { color: var(--gold-bright); text-decoration: none; }
+    a:hover { color: #fff2d5; text-decoration: underline; }
     img { max-width: 100%; height: auto; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #3a3226; border-radius: 6px; border: 2px solid var(--bg); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
 
     /* ===== Layout ===== */
     .container { max-width: var(--max-w); margin: 0 auto; padding: 0 20px; }
-    section { padding: 60px 0; }
+    section { padding: 72px 0; position: relative; }
     section + section { border-top: 1px solid var(--border); }
+    section.alt { background: linear-gradient(180deg, var(--bg-2), var(--bg)); }
 
-    /* ===== Header ===== */
-    header {
-      padding: 40px 0 20px;
-      text-align: center;
-      border-bottom: 1px solid var(--border);
+    /* ===== Scroll progress ===== */
+    #progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright), var(--red));
+      z-index: 300; transition: width .1s linear;
+      box-shadow: 0 0 12px rgba(200,170,110,.65);
     }
-    header h1 {
-      font-size: 2.2rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--accent), var(--green));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    header .subtitle {
-      color: var(--text-muted);
-      font-size: 1.05rem;
-      margin-top: 8px;
-    }
-    header .badge { margin-top: 14px; }
-    header .badge img { vertical-align: middle; }
 
     /* ===== Nav ===== */
     nav {
-      display: flex;
-      justify-content: center;
-      gap: 24px;
-      padding: 16px 0;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      display: flex; justify-content: flex-start; gap: 4px;
+      padding: 10px 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(11,10,8,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid transparent; transition: border-color .3s, background .3s;
     }
+    nav::-webkit-scrollbar { display: none; }
+    nav.scrolled { border-bottom-color: var(--border); background: rgba(11,10,8,.92); }
+    nav .nav-inner { display: flex; gap: 4px; margin: 0 auto; }
     nav a {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      font-weight: 500;
-      padding: 4px 0;
-      border-bottom: 2px solid transparent;
-      transition: 0.2s;
+      color: var(--text-muted); font-size: .88rem; font-weight: 500;
+      padding: 7px 13px; border-radius: 999px; border: 1px solid transparent;
+      white-space: nowrap; transition: .25s;
     }
-    nav a:hover {
-      color: var(--text);
-      text-decoration: none;
-      border-bottom-color: var(--accent);
+    nav a:hover { color: var(--gold-bright); text-decoration: none; }
+    nav a.active { color: #14100a; background: linear-gradient(135deg, var(--gold), var(--gold-bright)); border-color: var(--gold); font-weight: 600; }
+    nav a.nav-cta { color: var(--gold-bright); border-color: var(--gold-dim); }
+    nav a.nav-cta:hover { background: rgba(200,170,110,.14); }
+
+    /* ===== Hero ===== */
+    .hero {
+      position: relative; overflow: hidden; text-align: center;
+      padding: 84px 0 64px;
+      background:
+        radial-gradient(ellipse 60% 45% at 50% -8%, rgba(200,170,110,.22), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 85% 70%, rgba(209,75,63,.10), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 12% 80%, rgba(74,127,201,.08), transparent 70%),
+        linear-gradient(180deg, #161209 0%, var(--bg) 78%);
     }
+    #embers { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .85; }
+    .hero .container { position: relative; z-index: 2; }
+    .hero .eyebrow {
+      display: inline-block; font-size: .78rem; letter-spacing: 3px; color: var(--gold);
+      border: 1px solid var(--gold-dim); border-radius: 999px; padding: 5px 16px; margin-bottom: 22px;
+      background: rgba(200,170,110,.08);
+    }
+    .hero h1 {
+      font-family: var(--serif); font-size: clamp(2rem, 5.5vw, 3.4rem); font-weight: 700; line-height: 1.15;
+      background: linear-gradient(180deg, #fff6dd 0%, var(--gold-bright) 45%, var(--gold) 75%, #9a7c46 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 18px rgba(200,170,110,.25));
+    }
+    .hero .subtitle { color: var(--text-muted); font-size: 1.08rem; margin-top: 14px; max-width: 640px; margin-inline: auto; }
+    .hero .subtitle.en { font-size: .92rem; margin-top: 4px; font-style: italic; }
+    .hero .badge { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .hero .badge a { transition: transform .2s; display: inline-block; }
+    .hero .badge a:hover { transform: translateY(-2px); }
+    .hero .badge img { vertical-align: middle; border-radius: 4px; }
+
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 30px; border-radius: 10px; font-weight: 600; font-size: 1rem;
+      border: 1px solid var(--gold-dim); color: var(--gold-bright); background: rgba(200,170,110,.07);
+      transition: .25s; cursor: pointer; font-family: inherit;
+    }
+    .btn:hover {
+      text-decoration: none; transform: translateY(-2px);
+      background: rgba(200,170,110,.16); box-shadow: 0 8px 28px rgba(200,170,110,.22); color: #fff2d5;
+    }
+    .btn-download {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold) 55%, #a5854e);
+      color: #1a1409; border-color: var(--gold-bright);
+      box-shadow: 0 6px 26px rgba(200,170,110,.35);
+    }
+    .btn-download:hover { color: #1a1409; box-shadow: 0 10px 36px rgba(200,170,110,.5); }
+
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 34px; }
+    .stat-chip {
+      background: rgba(23,20,16,.8); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 22px; min-width: 128px;
+    }
+    .stat-chip .num { font-family: var(--serif); font-size: 1.45rem; color: var(--gold-bright); line-height: 1.1; }
+    .stat-chip .lab { font-size: .78rem; color: var(--text-muted); letter-spacing: 1px; }
+
+    /* Hero screenshot with tilt */
+    .hero-shot-wrap { margin: 44px auto 0; max-width: 820px; perspective: 1200px; position: relative; z-index: 2; }
+    .hero-shot {
+      position: relative; transform-style: preserve-3d; will-change: transform;
+      transition: transform .18s ease-out;
+      border: 1px solid var(--gold-dim); border-radius: 14px; overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 60px rgba(200,170,110,.14);
+    }
+    .hero-shot img { display: block; width: 100%; cursor: zoom-in; }
+    .hero-shot::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 30%, rgba(255,240,200,.07) 48%, transparent 62%);
+    }
+    .float-chip {
+      position: absolute; z-index: 3; transform: translateZ(50px);
+      background: rgba(16,13,9,.88); border: 1px solid var(--gold-dim); border-radius: 10px;
+      padding: 9px 14px; font-size: .8rem; backdrop-filter: blur(6px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.55);
+    }
+    .float-chip.live { top: 14px; left: 14px; display: flex; align-items: center; gap: 8px; }
+    .dot-live { width: 9px; height: 9px; border-radius: 50%; background: var(--red); animation: pulse-dot 1.6s infinite; }
+    @keyframes pulse-dot { 0%,100% { box-shadow: 0 0 0 0 rgba(209,75,63,.55); } 50% { box-shadow: 0 0 0 7px rgba(209,75,63,0); } }
+    .float-chip.hpmini { bottom: 14px; right: 14px; width: 168px; text-align: left; }
+    .float-chip.hpmini .bar { height: 9px; border-radius: 99px; background: #2a1210; overflow: hidden; margin-top: 6px; border: 1px solid #4a1f1b; }
+    .float-chip.hpmini .bar i { display: block; height: 100%; width: 72%; border-radius: 99px; background: linear-gradient(90deg, #8e2a22, var(--red)); animation: hp-sway 4.5s ease-in-out infinite; }
+    @keyframes hp-sway { 0%,100% { width: 72%; } 45% { width: 31%; } 70% { width: 58%; } }
 
     /* ===== Typography ===== */
     h2 {
-      font-size: 1.5rem;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      font-family: var(--serif); font-size: clamp(1.35rem, 3vw, 1.8rem); margin-bottom: 22px;
+      display: flex; align-items: center; gap: 12px; color: var(--gold-bright); letter-spacing: .5px;
     }
-    h2 .en { font-size: 0.85rem; color: var(--text-muted); font-weight: 400; }
+    h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dim), transparent); }
+    h2 .en { font-size: .85rem; color: var(--text-muted); font-weight: 400; font-family: inherit; }
+    p.lead { color: var(--text-muted); margin-bottom: 16px; max-width: 760px; }
+
+    /* ===== Reveal on scroll ===== */
+    .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+    .rv.in { opacity: 1; transform: none; }
+    .card-grid .rv { transition-delay: var(--d, 0s); }
+
+    /* ===== Live simulator ===== */
+    .sim-grid { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: stretch; }
+    .sim-panel {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; position: relative; overflow: hidden;
+    }
+    .sim-panel h3 { font-size: 1rem; margin-bottom: 4px; color: var(--gold-bright); }
+    .sim-panel .hint { color: var(--text-muted); font-size: .85rem; margin-bottom: 18px; }
+    .orbs { display: flex; justify-content: center; gap: 34px; margin: 14px 0 8px; }
+    .orb-wrap { text-align: center; }
+    .orb {
+      width: 128px; height: 128px; border-radius: 50%; margin: 0 auto; position: relative; overflow: hidden;
+      border: 3px solid var(--gold-dim);
+      box-shadow: inset 0 0 24px rgba(0,0,0,.75), 0 0 26px rgba(0,0,0,.5);
+      background: #171310;
+    }
+    .orb .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transition: height .45s cubic-bezier(.2,.8,.3,1); }
+    .orb.hp .fill { background: radial-gradient(circle at 50% 115%, #ff7a6b, #b03327 55%, #7e2119); }
+    .orb.mp .fill { background: radial-gradient(circle at 50% 115%, #8fc0ff, #3565ab 55%, #234a7d); }
+    .orb .shine { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.28), transparent 46%); }
+    .orb .val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 1.7rem; font-weight: 700; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.9); z-index: 2; }
+    .orb.danger { border-color: var(--red); animation: orb-alarm .8s ease-in-out infinite; }
+    @keyframes orb-alarm { 0%,100% { box-shadow: inset 0 0 24px rgba(0,0,0,.75), 0 0 12px rgba(209,75,63,.4); } 50% { box-shadow: inset 0 0 24px rgba(0,0,0,.75), 0 0 42px rgba(209,75,63,.95); } }
+    .orb.flash-heal { animation: orb-heal .55s ease; }
+    @keyframes orb-heal { 0% { box-shadow: inset 0 0 24px rgba(0,0,0,.75), 0 0 60px rgba(127,174,90,.95); } 100% { box-shadow: inset 0 0 24px rgba(0,0,0,.75), 0 0 26px rgba(0,0,0,.5); } }
+    .orb-lab { margin-top: 10px; font-size: .85rem; color: var(--text-muted); }
+    .orb-lab strong { color: var(--text); }
+
+    .sim-controls { display: grid; gap: 16px; }
+    .ctl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .sim-btn {
+      padding: 10px 20px; border-radius: 9px; font-weight: 600; font-size: .92rem; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-card-hover); color: var(--text); font-family: inherit; transition: .2s;
+    }
+    .sim-btn:hover { transform: translateY(-1px); border-color: var(--gold-dim); }
+    .sim-btn:active { transform: translateY(1px) scale(.98); }
+    .sim-btn.dmg { border-color: #5c2b26; color: #ff9d93; }
+    .sim-btn.heal { border-color: #44592f; color: #b7d69a; }
+    .sim-btn.heal:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .sim-btn.on { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #1a1409; border-color: var(--gold-bright); }
+    .thr-wrap label { display: flex; justify-content: space-between; font-size: .88rem; color: var(--text-muted); margin-bottom: 8px; }
+    .thr-wrap label b { color: var(--gold-bright); }
+    input[type="range"] { width: 100%; accent-color: var(--gold); height: 26px; cursor: pointer; }
+    .sim-log { list-style: none; display: grid; gap: 8px; margin-top: 4px; min-height: 132px; align-content: start; }
+    .sim-log li {
+      font-size: .86rem; padding: 8px 12px; border-radius: 8px; background: rgba(0,0,0,.28);
+      border-left: 3px solid var(--gold-dim); color: var(--text-muted);
+      animation: log-in .3s ease both;
+    }
+    .sim-log li b { color: var(--text); }
+    .sim-log li.warn { border-left-color: var(--red); color: #f0b3ab; }
+    .sim-log li.good { border-left-color: var(--green); color: #c4dfa8; }
+    @keyframes log-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    /* ===== Gallery ===== */
+    .gallery-main {
+      position: relative; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+      background: #000; cursor: zoom-in; box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    }
+    .gallery-main img { display: block; width: 100%; aspect-ratio: 1551/823; object-fit: cover; transition: opacity .35s ease, transform .6s ease; }
+    .gallery-main:hover img { transform: scale(1.012); }
+    .gallery-main img.fade { opacity: 0; }
+    .g-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--gold-dim);
+      background: rgba(14,11,8,.78); color: var(--gold-bright); font-size: 1.25rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: .2s; backdrop-filter: blur(4px);
+    }
+    .g-arrow:hover { background: var(--gold); color: #1a1409; }
+    .g-prev { left: 14px; } .g-next { right: 14px; }
+    .g-caption {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+      padding: 34px 18px 14px; text-align: center; font-size: .92rem; color: #f3ead2;
+      background: linear-gradient(transparent, rgba(5,4,2,.85));
+      display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none;
+    }
+    .g-count { font-family: var(--serif); color: var(--gold-bright); font-size: .95rem; white-space: nowrap; }
+    .g-thumbs { display: flex; gap: 10px; margin-top: 14px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+    .g-thumb {
+      flex: 0 0 auto; width: 132px; border-radius: 8px; overflow: hidden; cursor: pointer; padding: 0;
+      border: 2px solid transparent; opacity: .55; transition: .25s; background: none;
+    }
+    .g-thumb img { display: block; width: 100%; aspect-ratio: 1551/823; object-fit: cover; }
+    .g-thumb:hover { opacity: .85; transform: translateY(-2px); }
+    .g-thumb.sel { border-color: var(--gold); opacity: 1; box-shadow: 0 0 16px rgba(200,170,110,.35); }
+    .g-progress { height: 3px; background: var(--border); border-radius: 99px; margin-top: 6px; overflow: hidden; }
+    .g-progress i { display: block; height: 100%; width: 0%; background: var(--gold); border-radius: 99px; }
+    .g-progress.run i { animation: gbar 5s linear forwards; }
+    @keyframes gbar { from { width: 0%; } to { width: 100%; } }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 400; display: none; align-items: center; justify-content: center;
+      background: rgba(4,3,2,.92); backdrop-filter: blur(8px); padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox figure { max-width: 1100px; width: 100%; text-align: center; animation: lb-in .3s ease both; }
+    @keyframes lb-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+    .lightbox img { width: 100%; border-radius: 12px; border: 1px solid var(--gold-dim); box-shadow: 0 30px 90px rgba(0,0,0,.8); max-height: 78vh; object-fit: contain; background: #000; }
+    .lightbox figcaption { color: var(--gold-bright); margin-top: 14px; font-family: var(--serif); }
+    .lb-btn {
+      position: absolute; width: 46px; height: 46px; border-radius: 50%; cursor: pointer; font-size: 1.3rem;
+      border: 1px solid var(--gold-dim); background: rgba(20,16,10,.9); color: var(--gold-bright); transition: .2s; z-index: 2;
+    }
+    .lb-btn:hover { background: var(--gold); color: #1a1409; }
+    .lb-close { top: 18px; right: 18px; }
+    .lb-prev { left: 18px; top: 50%; transform: translateY(-50%); }
+    .lb-next { right: 18px; top: 50%; transform: translateY(-50%); }
 
     /* ===== Cards ===== */
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      transition: 0.2s;
+      --mx: 50%; --my: 50%;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; transition: transform .25s, border-color .25s, background .25s; position: relative; overflow: hidden;
+      opacity: 0; transform: translateY(26px);
     }
-    .card:hover { background: var(--bg-card-hover); }
-    .card h3 { font-size: 1rem; margin-bottom: 6px; }
-    .card h3 span { color: var(--text-muted); font-size: 0.8rem; font-weight: 400; }
-    .card p { color: var(--text-muted); font-size: 0.88rem; }
-    .card-icon { font-size: 1.6rem; margin-bottom: 8px; }
+    .card.in { opacity: 1; transform: none; transition: opacity .7s ease var(--d,0s), transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0s), border-color .25s, background .25s; }
+    .card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+      background: radial-gradient(340px circle at var(--mx) var(--my), rgba(200,170,110,.14), transparent 65%);
+    }
+    .card:hover { background: var(--bg-card-hover); border-color: var(--gold-dim); transform: translateY(-5px); }
+    /* .in transform none conflicts hover translateY once revealed; re-apply on hover */
+    .card.in:hover { transform: translateY(-5px); }
+    .card:hover::before { opacity: 1; }
+    .card h3 { font-size: 1rem; margin-bottom: 6px; position: relative; }
+    .card h3 span { color: var(--text-muted); font-size: .8rem; font-weight: 400; }
+    .card p { color: var(--text-muted); font-size: .88rem; position: relative; }
+    .card-icon { font-size: 1.7rem; margin-bottom: 10px; display: inline-block; transition: transform .3s; }
+    .card:hover .card-icon { transform: scale(1.18) rotate(-4deg); }
+    .card a { word-break: break-all; }
+
+    code, .copyable {
+      font-family: "Cascadia Code", Consolas, monospace; font-size: .85em;
+      background: #262019; border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; color: var(--gold-bright);
+    }
+    .copyable { cursor: copy; transition: .2s; }
+    .copyable:hover { border-color: var(--gold); background: #33291a; }
+    .copyable::after { content: " ⧉"; opacity: .45; font-size: .8em; }
 
     /* ===== Hotkey Table ===== */
-    .hotkey-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    .hotkey-table th, .hotkey-table td {
-      padding: 10px 14px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-    .hotkey-table th {
-      color: var(--text-muted);
-      font-weight: 500;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .hotkey-table tr:hover td { background: var(--bg-card-hover); }
+    .hotkey-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .hotkey-table th, .hotkey-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    .hotkey-table th { color: var(--text-muted); font-weight: 500; font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; }
+    .hotkey-table tbody tr { transition: background .2s; cursor: pointer; }
+    .hotkey-table tbody tr:hover td { background: var(--bg-card-hover); }
+    .hotkey-table tbody tr.hit td { background: rgba(200,170,110,.16); }
     .hotkey-table kbd {
-      display: inline-block;
-      padding: 2px 8px;
-      font-size: 0.8rem;
-      font-family: inherit;
-      background: #21262d;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--text);
+      display: inline-block; padding: 3px 10px; font-size: .82rem; font-family: inherit; font-weight: 600;
+      background: linear-gradient(180deg, #2c251b, #1d1811); border: 1px solid var(--gold-dim);
+      border-bottom-width: 3px; border-radius: 6px; color: var(--gold-bright);
+      transition: .15s; user-select: none;
     }
+    .hotkey-table tr:hover kbd, .hotkey-table tr.hit kbd { transform: translateY(2px); border-bottom-width: 1px; border-color: var(--gold-bright); }
 
     /* ===== Download ===== */
     .download-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      text-align: center;
+      background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(200,170,110,.12), transparent), var(--bg-card);
+      border: 1px solid var(--gold-dim); border-radius: 16px; padding: 32px; text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
     }
-    .btn {
-      display: inline-block;
-      padding: 12px 32px;
-      background: var(--accent);
-      color: #0d1117;
-      font-weight: 600;
-      border-radius: var(--radius);
-      transition: 0.2s;
-      font-size: 1rem;
-    }
-    .btn:hover { background: var(--accent-hover); text-decoration: none; }
-    .btn-download { background: var(--green); }
-    .btn-download:hover { background: #4ade80; }
+    .download-box .btn-download { font-size: 1.12rem; padding: 15px 40px; animation: cta-glow 2.8s ease-in-out infinite; }
+    @keyframes cta-glow { 0%,100% { box-shadow: 0 6px 26px rgba(200,170,110,.35); } 50% { box-shadow: 0 6px 44px rgba(200,170,110,.65); } }
 
     /* ===== Footer ===== */
-    footer {
-      padding: 32px 0;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      border-top: 1px solid var(--border);
-    }
+    footer { padding: 36px 0; text-align: center; color: var(--text-muted); font-size: .85rem; border-top: 1px solid var(--border); }
     footer a { color: var(--text-muted); }
+    footer a:hover { color: var(--gold-bright); }
 
     /* ===== Disclaimer ===== */
     .disclaimer {
-      background: #1c1a0e;
-      border: 1px solid #3d3200;
-      border-radius: var(--radius);
-      padding: 16px 20px;
-      font-size: 0.85rem;
-      color: #d29922;
+      background: rgba(214,178,94,.07); border: 1px solid #57491f; border-left: 4px solid var(--orange);
+      border-radius: var(--radius); padding: 18px 22px; font-size: .87rem; color: #dcb96a;
     }
 
+    /* ===== Toast & back-to-top ===== */
+    #toast {
+      position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 90px); z-index: 500;
+      background: rgba(20,16,11,.96); border: 1px solid var(--gold); color: var(--gold-bright);
+      padding: 13px 24px; border-radius: 999px; font-size: .92rem; font-weight: 600;
+      box-shadow: 0 14px 44px rgba(0,0,0,.6); transition: transform .4s cubic-bezier(.2,.8,.3,1.2);
+      max-width: 92vw; text-align: center;
+    }
+    #toast.show { transform: translate(-50%, 0); }
+    #toTop {
+      position: fixed; right: 20px; bottom: 20px; z-index: 250; width: 46px; height: 46px; border-radius: 50%;
+      border: 1px solid var(--gold-dim); background: rgba(20,16,11,.9); color: var(--gold-bright); font-size: 1.2rem;
+      cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(10px); transition: .3s;
+    }
+    #toTop.show { opacity: 1; pointer-events: auto; transform: none; }
+    #toTop:hover { background: var(--gold); color: #1a1409; }
+
+    .sponsor-btns { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+    .sponsor-btns .btn { transition: .25s; }
+    .sponsor-btns .btn:hover { animation: wiggle .35s ease; }
+    @keyframes wiggle { 0%,100% { transform: translateY(-2px) rotate(0); } 30% { transform: translateY(-3px) rotate(-1.5deg); } 65% { transform: translateY(-3px) rotate(1.5deg); } }
+    .marquee {
+      overflow: hidden; border-block: 1px solid var(--border); padding: 10px 0;
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .marquee-track { display: flex; gap: 44px; width: max-content; animation: mq 30s linear infinite; color: var(--gold-dim); font-family: var(--serif); font-size: .92rem; letter-spacing: 2px; white-space: nowrap; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes mq { to { transform: translateX(-50%); } }
+
     /* ===== Responsive ===== */
+    @media (max-width: 820px) { .sim-grid { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
-      header h1 { font-size: 1.5rem; }
-      nav { gap: 12px; }
-      nav a { font-size: 0.8rem; }
-      .card-grid { grid-template-columns: 1fr; }
+      section { padding: 52px 0; }
+      .hero { padding: 56px 0 44px; }
+      .g-thumb { width: 96px; }
+      .orb { width: 104px; height: 104px; }
+      .float-chip.hpmini { display: none; }
+      .download-box { padding: 22px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      html { scroll-behavior: auto; }
+      .rv, .card { opacity: 1; transform: none; }
+      .marquee-track { animation: none; }
     }
   </style>
 </head>
 <body>
 
-<!-- ===== Header ===== -->
-<header>
+<div id="progress"></div>
+
+<!-- ===== Hero ===== -->
+<header class="hero" id="top">
+  <canvas id="embers" aria-hidden="true"></canvas>
   <div class="container">
+    <span class="eyebrow">PATH OF EXILE · WINDOWS AUTOMATION</span>
     <h1>🛡️ GameTools Health Monitor</h1>
     <p class="subtitle">Path of Exile — 以影像辨識與輸入模擬為核心的 Windows 自動化研究工具</p>
-    <p class="subtitle" style="font-size:0.9rem">External automation research toolkit for Path of Exile</p>
+    <p class="subtitle en">External automation research toolkit for Path of Exile</p>
     <div class="badge">
-      <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases" target="_blank">
-        <img src="https://img.shields.io/github/v/release/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor?style=flat-square&label=Latest" alt="Latest Release">
+      <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases" target="_blank" rel="noopener">
+        <img src="https://img.shields.io/github/v/release/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor?style=flat-square&label=Latest" alt="Latest Release" loading="lazy">
       </a>
-      <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases" target="_blank">
-        <img src="https://img.shields.io/github/downloads/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/total?style=flat-square&label=Downloads" alt="Total Downloads">
+      <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases" target="_blank" rel="noopener">
+        <img src="https://img.shields.io/github/downloads/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/total?style=flat-square&label=Downloads" alt="Total Downloads" loading="lazy">
       </a>
-      <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor" target="_blank">
-        <img src="https://img.shields.io/github/stars/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor?style=flat-square&label=Stars" alt="GitHub Stars">
+      <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor" target="_blank" rel="noopener">
+        <img src="https://img.shields.io/github/stars/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor?style=flat-square&label=Stars" alt="GitHub Stars" loading="lazy">
       </a>
-      <a href="https://www.gnu.org/licenses/agpl-3.0" target="_blank">
-        <img src="https://img.shields.io/badge/License-AGPL%20v3-blue?style=flat-square" alt="License AGPL v3">
+      <a href="https://www.gnu.org/licenses/agpl-3.0" target="_blank" rel="noopener">
+        <img src="https://img.shields.io/badge/License-AGPL%20v3-blue?style=flat-square" alt="License AGPL v3" loading="lazy">
       </a>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn btn-download" href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases/latest/download/Sid.GameToolsHealthMonitor-win-Setup.exe" target="_blank" rel="noopener">⬇️ 下載 Setup.exe</a>
+      <a class="btn" href="#simulator">🩸 試玩血量模擬</a>
+      <a class="btn" href="#screenshots">🖼️ 看介面截圖</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-chip"><div class="num" id="stat-stars" data-count="0">—</div><div class="lab">⭐ GITHUB STARS</div></div>
+      <div class="stat-chip"><div class="num" id="stat-forks" data-count="0">—</div><div class="lab">🍴 FORKS</div></div>
+      <div class="stat-chip"><div class="num" id="latest-release-chip">—</div><div class="lab">🏷️ LATEST RELEASE</div></div>
+    </div>
+
+    <div class="hero-shot-wrap" id="heroTilt">
+      <div class="hero-shot" id="heroShot">
+        <span class="float-chip live"><span class="dot-live"></span> 血量監控中 · LIVE</span>
+        <img src="screenshots/01-health-monitor.png" alt="健康監控 Health Monitor — 工具主介面" id="heroImg">
+        <span class="float-chip hpmini">HP <span id="heroHpTxt">72%</span><span class="bar"><i></i></span></span>
+      </div>
     </div>
   </div>
 </header>
 
 <!-- ===== Nav ===== -->
-<nav>
-  <a href="#demo">示範 Demo</a>
-  <a href="#screenshots">截圖 Screenshots</a>
-  <a href="#features">功能 Features</a>
-  <a href="#hotkeys">熱鍵 Hotkeys</a>
-  <a href="#tech">技術 Tech</a>
-  <a href="#download">下載 Download</a>
-  <a href="#data">資料 Data</a>
-  <a href="#community">社群 Community</a>
-  <a href="#disclaimer">免責 Disclaimer</a>
+<nav id="mainNav" aria-label="頁面導覽">
+  <div class="nav-inner">
+    <a href="#intro">關於</a>
+    <a href="#simulator">互動模擬</a>
+    <a href="#demo">示範 Demo</a>
+    <a href="#screenshots">截圖</a>
+    <a href="#features">功能</a>
+    <a href="#hotkeys">熱鍵</a>
+    <a href="#tech">技術</a>
+    <a href="#data">資料</a>
+    <a href="#community">社群</a>
+    <a href="#disclaimer">免責</a>
+    <a class="nav-cta" href="#download">⬇️ 下載</a>
+  </div>
 </nav>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="mqTrack">
+    <span>HEALTH MONITOR ✦ SKILL COMBO ✦ INVENTORY ✦ AUTO CLICKER ✦ SKILL TIMER ✦ OPENCV ✦ WGC CAPTURE ✦ VELOPACK AUTO-UPDATE ✦ AGPL-3.0 ✦</span>
+    <span>HEALTH MONITOR ✦ SKILL COMBO ✦ INVENTORY ✦ AUTO CLICKER ✦ SKILL TIMER ✦ OPENCV ✦ WGC CAPTURE ✦ VELOPACK AUTO-UPDATE ✦ AGPL-3.0 ✦</span>
+  </div>
+</div>
 
 <!-- ===== Intro ===== -->
 <section id="intro">
   <div class="container">
-    <h2>📖 關於 / About</h2>
-    <p style="margin-bottom:12px">
+    <h2 class="rv">📖 關於 <span class="en">About</span></h2>
+    <p class="lead rv">
       本專案是以 <strong>影像辨識 (OpenCV)</strong> 與 <strong>輸入模擬</strong> 為核心技術的
       <strong>Path of Exile</strong> 自動化研究工具，提供即時血量/魔力監控、技能連段、背包自動化清包取物、
       自動連點及技能計時器等功能。所有操作均為外部圖像辨識，不修改遊戲檔案、不注入程式碼、不讀取遊戲記憶體。
     </p>
-    <p>
+    <p class="lead rv">
       Built with <strong>Python</strong> + <strong>OpenCV</strong> + <strong>PySide6 / qfluentwidgets</strong>.
       This is an external automation research toolkit for Path of Exile.
       It uses image recognition and input simulation — no code injection, no memory reading.
@@ -305,11 +552,50 @@
   </div>
 </section>
 
+<!-- ===== Live simulator ===== -->
+<section id="simulator" class="alt">
+  <div class="container">
+    <h2 class="rv">🩸 血量監控模擬 <span class="en">Interactive Demo — try it!</span></h2>
+    <p class="lead rv">這就是工具的核心玩法：持續讀取血球百分比，低於你設定的閾值就自動補血。拉看看閾值滑桿、按「巡航」讓它自己打一輪怪 —— 觸發時球體會亮紅警告。</p>
+    <div class="sim-grid">
+      <div class="sim-panel rv">
+        <div class="orbs">
+          <div class="orb-wrap">
+            <div class="orb hp" id="orbHp"><div class="fill" id="fillHp"></div><div class="val" id="valHp">100</div><div class="shine"></div></div>
+            <div class="orb-lab"><strong>HP</strong> 生命</div>
+          </div>
+          <div class="orb-wrap">
+            <div class="orb mp"><div class="fill" id="fillMp"></div><div class="val" id="valMp">100</div><div class="shine"></div></div>
+            <div class="orb-lab"><strong>MP</strong> 魔力</div>
+          </div>
+        </div>
+        <p class="hint" style="text-align:center;margin-top:16px;margin-bottom:0">即時讀數 · 每 120ms 掃描一次（網頁模擬）</p>
+      </div>
+      <div class="sim-panel rv">
+        <h3>控制面板</h3>
+        <p class="hint">模擬工具的監控迴圈：傷害、補血、閾值觸發。</p>
+        <div class="sim-controls">
+          <div class="ctl-row">
+            <button type="button" class="sim-btn dmg" id="btnHit">💥 受傷 −18</button>
+            <button type="button" class="sim-btn heal" id="btnHeal">🧪 喝水回復 +30</button>
+            <button type="button" class="sim-btn" id="btnCruise" aria-pressed="false">🚶 自動巡航：關</button>
+          </div>
+          <div class="thr-wrap">
+            <label for="thrRange"><span>自動補血閾值（低於此值觸發）</span><b id="thrVal">35%</b></label>
+            <input type="range" id="thrRange" min="5" max="90" value="35" step="1">
+          </div>
+          <ul class="sim-log" id="simLog" aria-live="polite"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== Demo ===== -->
 <section id="demo">
   <div class="container">
-    <h2>📹 示範影片 <span class="en">Demo</span></h2>
-    <div style="max-width:720px;margin:0 auto;text-align:center">
+    <h2 class="rv">📹 示範影片 <span class="en">Demo</span></h2>
+    <div style="max-width:720px;margin:0 auto;text-align:center" class="rv">
       <div class="download-box">
         <p style="color:var(--text-muted);margin-bottom:20px">
           完整示範影片請點下方按鈕外跳觀看（部分平台阻擋站內嵌播，影片本身不受影響）。
@@ -326,46 +612,23 @@
   </div>
 </section>
 
-<!-- ===== Screenshots ===== -->
-<section id="screenshots">
+<!-- ===== Screenshots gallery ===== -->
+<section id="screenshots" class="alt">
   <div class="container">
-    <h2>🖼️ 介面截圖 <span class="en">Screenshots</span></h2>
-    <p style="color:var(--text-muted);margin-bottom:20px;font-size:0.9rem">
-      工具主介面（繁體中文版）· English / 简体中文版本請見 <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor#%EF%B8%8F-screenshots">GitHub README</a>。
+    <h2 class="rv">🖼️ 介面截圖 <span class="en">Screenshots — 點圖放大</span></h2>
+    <p class="lead rv">
+      工具主介面（繁體中文版）· English / 简体中文版本請見 <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor#%EF%B8%8F-screenshots" target="_blank" rel="noopener">GitHub README</a>。
+      用 ← → 鍵或縮圖切換，點主圖開啟燈箱。
     </p>
-    <div style="display:grid;gap:24px">
-      <figure style="margin:0">
-        <img src="screenshots/01-health-monitor.png" alt="健康監控 Health Monitor" style="width:100%;border:1px solid var(--border);border-radius:var(--radius)">
-        <figcaption style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;text-align:center">健康監控 Health Monitor</figcaption>
-      </figure>
-      <figure style="margin:0">
-        <img src="screenshots/02-inventory.png" alt="背包自動化 Inventory" style="width:100%;border:1px solid var(--border);border-radius:var(--radius)">
-        <figcaption style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;text-align:center">背包自動化 Inventory</figcaption>
-      </figure>
-      <figure style="margin:0">
-        <img src="screenshots/03-combo.png" alt="技能連段 Skill Combo" style="width:100%;border:1px solid var(--border);border-radius:var(--radius)">
-        <figcaption style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;text-align:center">技能連段 Skill Combo</figcaption>
-      </figure>
-      <figure style="margin:0">
-        <img src="screenshots/04-status.png" alt="狀態 Status" style="width:100%;border:1px solid var(--border);border-radius:var(--radius)">
-        <figcaption style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;text-align:center">狀態 Status</figcaption>
-      </figure>
-      <figure style="margin:0">
-        <img src="screenshots/05-help.png" alt="說明 Help" style="width:100%;border:1px solid var(--border);border-radius:var(--radius)">
-        <figcaption style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;text-align:center">使用說明 Help</figcaption>
-      </figure>
-      <figure style="margin:0">
-        <img src="screenshots/06-version.png" alt="版本 Version" style="width:100%;border:1px solid var(--border);border-radius:var(--radius)">
-        <figcaption style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;text-align:center">版本檢查與更新 Version</figcaption>
-      </figure>
-      <figure style="margin:0">
-        <img src="screenshots/07-about.png" alt="關於 About" style="width:100%;border:1px solid var(--border);border-radius:var(--radius)">
-        <figcaption style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;text-align:center">關於 About</figcaption>
-      </figure>
-      <figure style="margin:0">
-        <img src="screenshots/08-settings.png" alt="設定 Settings" style="width:100%;border:1px solid var(--border);border-radius:var(--radius)">
-        <figcaption style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;text-align:center">工具設定 Settings</figcaption>
-      </figure>
+    <div class="rv">
+      <div class="gallery-main" id="gMain" tabindex="0" role="region" aria-label="截圖藝廊">
+        <img id="gImg" src="screenshots/01-health-monitor.png" alt="健康監控 Health Monitor">
+        <button type="button" class="g-arrow g-prev" id="gPrev" aria-label="上一張">‹</button>
+        <button type="button" class="g-arrow g-next" id="gNext" aria-label="下一張">›</button>
+        <div class="g-caption"><span id="gCap">健康監控 Health Monitor</span><span class="g-count" id="gCount">1 / 8</span></div>
+      </div>
+      <div class="g-thumbs" id="gThumbs" role="tablist" aria-label="截圖縮圖"></div>
+      <div class="g-progress run" id="gProg"><i></i></div>
     </div>
   </div>
 </section>
@@ -373,8 +636,8 @@
 <!-- ===== Features ===== -->
 <section id="features">
   <div class="container">
-    <h2>✨ 功能總覽 <span class="en">Features</span></h2>
-    <div class="card-grid">
+    <h2 class="rv">✨ 功能總覽 <span class="en">Features</span></h2>
+    <div class="card-grid" id="featureGrid">
 
       <div class="card">
         <div class="card-icon">🩸</div>
@@ -459,22 +722,23 @@
 </section>
 
 <!-- ===== Hotkeys ===== -->
-<section id="hotkeys">
+<section id="hotkeys" class="alt">
   <div class="container">
-    <h2>⌨️ 熱鍵一覽 <span class="en">Hotkeys</span></h2>
-    <div style="overflow-x:auto">
-      <table class="hotkey-table">
+    <h2 class="rv">⌨️ 熱鍵一覽 <span class="en">Hotkeys — 點任意列試玩</span></h2>
+    <p class="lead rv">在遊戲裡這些就是你的快捷鍵。在這裡點列或按鍵帽，模擬一下觸發效果（不會真的動你的滑鼠XD）。</p>
+    <div style="overflow-x:auto" class="rv">
+      <table class="hotkey-table" id="hkTable">
         <thead>
           <tr><th>熱鍵</th><th>功能 (中文)</th><th>Function (English)</th></tr>
         </thead>
         <tbody>
-          <tr><td><kbd>F3</kbd></td><td>一鍵清包</td><td>Clear Inventory</td></tr>
-          <tr><td><kbd>F5</kbd></td><td>回藏身處</td><td>Return Hideout</td></tr>
-          <tr><td><kbd>F6</kbd></td><td>一鍵取物</td><td>Pickup Sequence</td></tr>
-          <tr><td><kbd>F9</kbd></td><td>暫停 / 繼續</td><td>Pause / Resume</td></tr>
-          <tr><td><kbd>F10</kbd></td><td>血量監控開關</td><td>Health Monitor Toggle</td></tr>
-          <tr><td><kbd>F12</kbd></td><td>退出程式</td><td>Exit</td></tr>
-          <tr><td><kbd>Ctrl</kbd> + <kbd>Left Click</kbd></td><td>自動連點</td><td>Auto Click</td></tr>
+          <tr data-msg="🎒 一鍵清包：背包自動整理中…" tabindex="0"><td><kbd>F3</kbd></td><td>一鍵清包</td><td>Clear Inventory</td></tr>
+          <tr data-msg="🏠 回藏身處：/hideout 已送出" tabindex="0"><td><kbd>F5</kbd></td><td>回藏身處</td><td>Return Hideout</td></tr>
+          <tr data-msg="✋ 一鍵取物：依序取物中…" tabindex="0"><td><kbd>F6</kbd></td><td>一鍵取物</td><td>Pickup Sequence</td></tr>
+          <tr data-msg="⏸️ 已暫停 / 繼續監控" tabindex="0"><td><kbd>F9</kbd></td><td>暫停 / 繼續</td><td>Pause / Resume</td></tr>
+          <tr data-msg="🩸 血量監控開關已切換" tabindex="0"><td><kbd>F10</kbd></td><td>血量監控開關</td><td>Health Monitor Toggle</td></tr>
+          <tr data-msg="👋 退出程式（在真的工具裡才會關閉喔）" tabindex="0"><td><kbd>F12</kbd></td><td>退出程式</td><td>Exit</td></tr>
+          <tr data-msg="🖱️ 自動連點已切換（Ctrl + 左鍵）" tabindex="0"><td><kbd>Ctrl</kbd> + <kbd>Left Click</kbd></td><td>自動連點</td><td>Auto Click</td></tr>
         </tbody>
       </table>
     </div>
@@ -484,8 +748,8 @@
 <!-- ===== Tech Stack ===== -->
 <section id="tech">
   <div class="container">
-    <h2>🧠 技術使用 <span class="en">Tech Stack</span></h2>
-    <div class="card-grid">
+    <h2 class="rv">🧠 技術使用 <span class="en">Tech Stack</span></h2>
+    <div class="card-grid" id="techGrid">
       <div class="card"><h3>🐍 Python</h3><p>主程式語言（Python 3.13），事件驅動架構</p></div>
       <div class="card"><h3>👁️ OpenCV</h3><p>影像辨識與顏色分析（血量/魔力、背包格判定）</p></div>
       <div class="card"><h3>🖼️ PySide6 + qfluentwidgets</h3><p>桌面 GUI（Fluent 風格，深色 / 淺色主題）</p></div>
@@ -499,12 +763,12 @@
 </section>
 
 <!-- ===== Download ===== -->
-<section id="download">
+<section id="download" class="alt">
   <div class="container">
-    <h2>📦 下載 <span class="en">Download</span></h2>
-    <div class="download-box">
-      <div class="disclaimer" style="margin-bottom:16px;text-align:left">
-        ⚠️ <strong>舊版升級注意</strong> — 若你目前使用 <code>v1.2.1</code>（含更早）版本，請先手動下載 <code>Sid.GameToolsHealthMonitor-win-Setup.exe</code> 並重新安裝一次：舊版更新機制與新版程式封裝方式不相容，無法直接完成升級。原有設定會保留（<code>%LOCALAPPDATA%\GameTools_HealthMonitor</code>），完成這次重新安裝後即可使用新版自動更新。<br>
+    <h2 class="rv">📦 下載 <span class="en">Download</span></h2>
+    <div class="download-box rv">
+      <div class="disclaimer" style="margin-bottom:20px;text-align:left">
+        ⚠️ <strong>舊版升級注意</strong> — 若你目前使用 <code>v1.2.1</code>（含更早）版本，請先手動下載 <code>Sid.GameToolsHealthMonitor-win-Setup.exe</code> 並重新安裝一次：舊版更新機制與新版程式封裝方式不相容，無法直接完成升級。原有設定會保留（<span class="copyable" data-copy="%LOCALAPPDATA%\GameTools_HealthMonitor" title="點擊複製路徑">%LOCALAPPDATA%\GameTools_HealthMonitor</span>），完成這次重新安裝後即可使用新版自動更新。<br>
         <span style="color:#8b949e">On v1.2.1 or earlier? The old updater is incompatible with the new packaging and cannot complete the upgrade — download <code>Setup.exe</code> from Releases and reinstall once. Settings are preserved, and in-app updates work from then on. New users can ignore this note.</span>
       </div>
       <p style="margin-bottom:16px;color:var(--text-muted)">
@@ -513,16 +777,16 @@
       <p style="margin-bottom:20px;font-size:0.85rem;color:var(--text-muted)">
         Windows 10 / 11 適用 · 安裝後執行工具，免解壓 · 需要可攜版可於 Releases 下載 ZIP · 版本號由 GitHub Releases 即時取得
       </p>
-      <p style="margin-bottom:16px;font-size:0.9rem;color:#d29922">
+      <p style="margin-bottom:20px;font-size:0.9rem;color:#d29922">
         ⚠️ 使用前請將 Path of Exile 設為「視窗全螢幕」或「視窗模式」，工具才能正確背景截圖與顯示提示浮層。
       </p>
       <a class="btn btn-download" href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases/latest/download/Sid.GameToolsHealthMonitor-win-Setup.exe" target="_blank" rel="noopener">
         ⬇️ 下載 Setup.exe（最新版）
       </a>
-      <p style="margin-top:16px;font-size:0.8rem;color:var(--text-muted)">
-        <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor" target="_blank">🔗 GitHub 原始碼</a>
+      <p style="margin-top:18px;font-size:0.85rem;color:var(--text-muted)">
+        <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor" target="_blank" rel="noopener">🔗 GitHub 原始碼</a>
         &nbsp;·&nbsp;
-        <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases" target="_blank">📋 版本歷史</a>
+        <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases" target="_blank" rel="noopener">📋 版本歷史</a>
       </p>
     </div>
   </div>
@@ -531,11 +795,11 @@
 <!-- ===== Data & Uninstall ===== -->
 <section id="data">
   <div class="container">
-    <h2>🗂️ 資料與移除 <span class="en">Data & Uninstall</span></h2>
-    <div class="card-grid">
+    <h2 class="rv">🗂️ 資料與移除 <span class="en">Data & Uninstall — 路徑點了就複製</span></h2>
+    <div class="card-grid" id="dataGrid">
       <div class="card">
         <h3>設定在哪 / Where is config?</h3>
-        <p><code>%LOCALAPPDATA%\GameTools_HealthMonitor\</code>：<code>health_monitor_config.json</code>、<code>health_monitor_config.json.backup</code>、<code>screenshots\</code>。<br>工具內 <code>工具設置 > 資料與重設</code> 可一鍵開啟資料夾 / 複製路徑。</p>
+        <p><span class="copyable" data-copy="%LOCALAPPDATA%\GameTools_HealthMonitor\" title="點擊複製路徑">%LOCALAPPDATA%\GameTools_HealthMonitor\</span>：<code>health_monitor_config.json</code>、<code>health_monitor_config.json.backup</code>、<code>screenshots\</code>。<br>工具內 <code>工具設置 > 資料與重設</code> 可一鍵開啟資料夾 / 複製路徑。</p>
       </div>
       <div class="card">
         <h3>自動備份與還原 / Backup</h3>
@@ -551,31 +815,31 @@
       </div>
       <div class="card">
         <h3>如何移除 / Uninstall</h3>
-        <p><strong>Setup.exe 安裝：</strong> <code>Windows 設定 > 應用程式 > 已安裝應用程式 > Sid.GameToolsHealthMonitor > 解除安裝</code><br>如需清設定再手動刪 <code>%LOCALAPPDATA%\GameTools_HealthMonitor</code><br><strong>ZIP 可攜（舊版）：</strong> 刪解壓目錄 + 上述資料夾。</p>
+        <p><strong>Setup.exe 安裝：</strong> <code>Windows 設定 > 應用程式 > 已安裝應用程式 > Sid.GameToolsHealthMonitor > 解除安裝</code><br>如需清設定再手動刪 <span class="copyable" data-copy="%LOCALAPPDATA%\GameTools_HealthMonitor" title="點擊複製路徑">%LOCALAPPDATA%\GameTools_HealthMonitor</span><br><strong>ZIP 可攜（舊版）：</strong> 刪解壓目錄 + 上述資料夾。</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ===== Community ===== -->
-<section id="community">
+<section id="community" class="alt">
   <div class="container">
-    <h2>🤝 社群 <span class="en">Community</span></h2>
-    <div class="card-grid">
+    <h2 class="rv">🤝 社群 <span class="en">Community</span></h2>
+    <div class="card-grid" id="commGrid">
       <div class="card">
         <h3>📘 Facebook 粉絲專頁</h3>
         <p>最新消息與更新公告</p>
-        <a href="https://www.facebook.com/talksometingshit/" target="_blank">facebook.com/talksometingshit</a>
+        <a href="https://www.facebook.com/talksometingshit/" target="_blank" rel="noopener">facebook.com/talksometingshit</a>
       </div>
       <div class="card">
         <h3>🐛 GitHub Issues</h3>
         <p>問題回報與功能建議</p>
-        <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/issues" target="_blank">Open an Issue</a>
+        <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/issues" target="_blank" rel="noopener">Open an Issue</a>
       </div>
       <div class="card">
         <h3>⭐ 支持專案</h3>
         <p>點擊 Star 支持開發者</p>
-        <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor" target="_blank">Star on GitHub</a>
+        <a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor" target="_blank" rel="noopener">Star on GitHub</a>
       </div>
     </div>
   </div>
@@ -584,31 +848,31 @@
 <!-- ===== Sponsor ===== -->
 <section id="sponsor">
   <div class="container">
-    <h2>☕ 贊助 <span class="en">Support</span></h2>
-    <p style="text-align:center;color:var(--text-muted);margin-bottom:24px">
+    <h2 class="rv">☕ 贊助 <span class="en">Support</span></h2>
+    <p style="text-align:center;color:var(--text-muted);margin-bottom:24px" class="rv">
       如果我的工具對你有幫助，歡迎用你喜歡的方式支持我。<br>
       If my tools help you, feel free to support me in your own way.
     </p>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
-      <a class="btn" href="https://ko-fi.com/K3K11KMXOL" target="_blank">☕ Ko-fi</a>
-      <a class="btn" href="https://www.paypal.com/ncp/payment/GJS4D5VTSVWG4" target="_blank">💳 PayPal</a>
-      <a class="btn" href="https://p.ecpay.com.tw/E0E3A" target="_blank">🧾 ECPay</a>
-      <a class="btn" href="https://afdian.com/a/sid-1996" target="_blank">⚡ 愛發電</a>
+    <div class="sponsor-btns rv">
+      <a class="btn" href="https://ko-fi.com/K3K11KMXOL" target="_blank" rel="noopener">☕ Ko-fi</a>
+      <a class="btn" href="https://www.paypal.com/ncp/payment/GJS4D5VTSVWG4" target="_blank" rel="noopener">💳 PayPal</a>
+      <a class="btn" href="https://p.ecpay.com.tw/E0E3A" target="_blank" rel="noopener">🧾 ECPay</a>
+      <a class="btn" href="https://afdian.com/a/sid-1996" target="_blank" rel="noopener">⚡ 愛發電</a>
     </div>
   </div>
 </section>
 
 <!-- ===== Disclaimer ===== -->
-<section id="disclaimer">
+<section id="disclaimer" class="alt">
   <div class="container">
-    <h2>⚠️ 免責聲明 <span class="en">Disclaimer</span></h2>
-    <div class="disclaimer">
+    <h2 class="rv">⚠️ 免責聲明 <span class="en">Disclaimer</span></h2>
+    <div class="disclaimer rv">
       <p><strong>本軟體僅供教育研究與自動化學習使用。</strong></p>
       <p style="margin-top:8px">This software is provided for educational research, automation study, and image recognition experimentation.</p>
       <p style="margin-top:8px">本工具不會修改遊戲檔案、不會注入程式碼、不會讀取遊戲記憶體。</p>
       <p style="margin-top:8px">使用本工具可能違反 Grinding Gear Games 的服務條款，請自行承擔使用風險。</p>
       <p style="margin-top:8px">Use at your own risk. This software does NOT modify game files, inject code, or access game memory.</p>
-      <p style="margin-top:12px;font-size:0.8rem">License: <a href="https://www.gnu.org/licenses/agpl-3.0" target="_blank">AGPL-3.0</a></p>
+      <p style="margin-top:12px;font-size:0.8rem">License: <a href="https://www.gnu.org/licenses/agpl-3.0" target="_blank" rel="noopener">AGPL-3.0</a></p>
     </div>
   </div>
 </section>
@@ -627,20 +891,349 @@
   </div>
 </footer>
 
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截圖放大檢視">
+  <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="關閉">✕</button>
+  <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="上一張">‹</button>
+  <figure>
+    <img id="lbImg" src="screenshots/01-health-monitor.png" alt="">
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="下一張">›</button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<button type="button" id="toTop" aria-label="回到頂部">↑</button>
+
 <script>
-  // 版本號一律向 GitHub Releases 取得，避免網站版本文字再次過期；取不到時保留連往 Releases 的提示。
-  (function () {
-    var el = document.getElementById("latest-release");
-    if (!el || typeof fetch !== "function") return;
-    fetch("https://api.github.com/repos/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases/latest", {
-      headers: { Accept: "application/vnd.github+json" }
-    })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (data) {
-        if (data && typeof data.tag_name === "string" && data.tag_name) el.textContent = data.tag_name;
-      })
-      .catch(function () { /* 離線或 API 限流：維持「請見 Releases」 */ });
-  })();
+(function () {
+  "use strict";
+  var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Toast ---------- */
+  var toastEl = document.getElementById("toast"), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- GitHub live data: version / stars / forks ---------- */
+  function countUp(el, target) {
+    var suffix = "";
+    if (RM) { el.textContent = target.toLocaleString(); return; }
+    var t0 = null, dur = 1300;
+    function step(t) {
+      if (!t0) t0 = t;
+      var p = Math.min((t - t0) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString() + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if (typeof fetch === "function") {
+    var H = { headers: { Accept: "application/vnd.github+json" } };
+    fetch("https://api.github.com/repos/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases/latest", H)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.tag_name) {
+          var el = document.getElementById("latest-release");
+          if (el) el.textContent = d.tag_name;
+          var chip = document.getElementById("latest-release-chip");
+          if (chip) chip.textContent = d.tag_name;
+        }
+      }).catch(function () {});
+    fetch("https://api.github.com/repos/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor", H)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        if (typeof d.stargazers_count === "number") countUp(document.getElementById("stat-stars"), d.stargazers_count);
+        if (typeof d.forks_count === "number") countUp(document.getElementById("stat-forks"), d.forks_count);
+      }).catch(function () {});
+  }
+
+  /* ---------- Scroll: progress / nav shadow / toTop ---------- */
+  var prog = document.getElementById("progress"), nav = document.getElementById("mainNav"), toTop = document.getElementById("toTop");
+  function onScroll() {
+    var st = window.scrollY || document.documentElement.scrollTop;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.width = (max > 0 ? (st / max) * 100 : 0) + "%";
+    nav.classList.toggle("scrolled", st > 10);
+    toTop.classList.toggle("show", st > 600);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); });
+
+  /* ---------- Scrollspy ---------- */
+  var navLinks = nav.querySelectorAll("a[href^='#']");
+  var spy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        navLinks.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id); });
+      }
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  ["intro","simulator","demo","screenshots","features","hotkeys","tech","download","data","community","disclaimer"]
+    .forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
+
+  /* ---------- Reveal on scroll (staggered per grid) ---------- */
+  ["featureGrid","techGrid","dataGrid","commGrid"].forEach(function (gid) {
+    var g = document.getElementById(gid);
+    if (g) Array.prototype.forEach.call(g.children, function (c, i) { c.style.setProperty("--d", (i % 8) * 0.06 + "s"); });
+  });
+  var rvIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); rvIO.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".rv, .card").forEach(function (el) { rvIO.observe(el); });
+
+  /* ---------- Ember particles (hero canvas) ---------- */
+  var canvas = document.getElementById("embers");
+  if (canvas && !RM) {
+    var ctx = canvas.getContext("2d"), parts = [], heroEl = canvas.parentElement, running = true;
+    function resize() {
+      var r = heroEl.getBoundingClientRect();
+      canvas.width = Math.min(r.width, 1600); canvas.height = Math.min(r.height, 900);
+    }
+    function spawn(init) {
+      return { x: Math.random() * canvas.width, y: init ? Math.random() * canvas.height : canvas.height + 6,
+        r: Math.random() * 2 + .5, vy: -(Math.random() * .55 + .22), vx: (Math.random() - .5) * .3,
+        a: Math.random() * .55 + .15, hue: Math.random() < .18 ? "255,150,90" : "232,201,135", ph: Math.random() * 6.28 };
+    }
+    resize(); window.addEventListener("resize", resize);
+    var N = Math.min(90, Math.round(canvas.width / 14));
+    for (var i = 0; i < N; i++) parts.push(spawn(true));
+    new IntersectionObserver(function (es) { running = es[0].isIntersecting; }).observe(heroEl);
+    (function loop(t) {
+      requestAnimationFrame(loop);
+      if (!running) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var j = 0; j < parts.length; j++) {
+        var p = parts[j];
+        p.y += p.vy; p.x += p.vx + Math.sin(t / 900 + p.ph) * .18;
+        if (p.y < -8 || p.x < -8 || p.x > canvas.width + 8) parts[j] = p = spawn(false);
+        var tw = .65 + .35 * Math.sin(t / 420 + p.ph);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
+        ctx.fillStyle = "rgba(" + p.hue + "," + (p.a * tw) + ")";
+        ctx.shadowColor = "rgba(232,201,135,.8)"; ctx.shadowBlur = 6; ctx.fill(); ctx.shadowBlur = 0;
+      }
+    })(0);
+  }
+
+  /* ---------- Hero 3D tilt ---------- */
+  var tiltWrap = document.getElementById("heroTilt"), tiltEl = document.getElementById("heroShot");
+  if (tiltWrap && tiltEl && !RM && window.matchMedia("(pointer: fine)").matches) {
+    tiltWrap.addEventListener("pointermove", function (e) {
+      var r = tiltWrap.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      tiltEl.style.transform = "rotateY(" + (px * 7) + "deg) rotateX(" + (-py * 6) + "deg)";
+    });
+    tiltWrap.addEventListener("pointerleave", function () { tiltEl.style.transform = ""; });
+  }
+
+  /* ---------- Card spotlight follow ---------- */
+  document.querySelectorAll(".card").forEach(function (card) {
+    card.addEventListener("pointermove", function (e) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+      card.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+    });
+  });
+
+  /* ---------- Copyable paths ---------- */
+  document.querySelectorAll(".copyable").forEach(function (el) {
+    el.addEventListener("click", function () {
+      var text = el.dataset.copy || el.textContent.trim();
+      function done() { toast("📋 已複製路徑：" + text); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    });
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- Hotkey rows: click to simulate ---------- */
+  document.querySelectorAll("#hkTable tbody tr").forEach(function (row) {
+    function fire() {
+      document.querySelectorAll("#hkTable tbody tr.hit").forEach(function (r) { r.classList.remove("hit"); });
+      row.classList.add("hit");
+      toast(row.dataset.msg || "已觸發");
+      setTimeout(function () { row.classList.remove("hit"); }, 1400);
+    }
+    row.addEventListener("click", fire);
+    row.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } });
+  });
+
+  /* ---------- Live HP/MP simulator ---------- */
+  var hp = 100, mp = 100, thr = 35, armed = true, cruise = false, cruiseTimer = null, healCdUntil = 0;
+  var fillHp = document.getElementById("fillHp"), valHp = document.getElementById("valHp"),
+      fillMp = document.getElementById("fillMp"), valMp = document.getElementById("valMp"),
+      orbHpEl = document.getElementById("orbHp"), logEl = document.getElementById("simLog"),
+      heroHpTxt = document.getElementById("heroHpTxt");
+  function simLog(html, cls) {
+    var li = document.createElement("li");
+    if (cls) li.className = cls;
+    li.innerHTML = html;
+    logEl.insertBefore(li, logEl.firstChild);
+    while (logEl.children.length > 5) logEl.removeChild(logEl.lastChild);
+  }
+  function renderSim() {
+    fillHp.style.height = hp + "%"; valHp.textContent = hp;
+    fillMp.style.height = mp + "%"; valMp.textContent = mp;
+    orbHpEl.classList.toggle("danger", hp < thr);
+    if (heroHpTxt) heroHpTxt.textContent = hp + "%";
+    if (hp > thr + 8) armed = true;
+  }
+  function checkTrigger() {
+    if (hp < thr && armed) {
+      armed = false;
+      hp = Math.min(100, hp + 28);
+      mp = Math.max(0, mp - 12);
+      orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal");
+      simLog("🩸 <b>低於閾值 " + thr + "%</b> — 自動回復已觸發（+28 HP）", "warn");
+      toast("🩸 低血量！自動回復觸發 +28");
+      renderSim();
+    }
+  }
+  function damage(n, why) {
+    hp = Math.max(0, hp - n); mp = Math.min(100, mp + 2);
+    simLog((why || "💥") + " 受到 <b>" + n + "</b> 點傷害 · HP <b>" + hp + "%</b>");
+    renderSim(); checkTrigger();
+    if (hp === 0) { simLog("💀 <b>HP 歸零</b> — 模擬重置", "warn"); setTimeout(function () { hp = 100; mp = 100; armed = true; renderSim(); simLog("✨ 已復活回滿狀態", "good"); }, 900); }
+  }
+  document.getElementById("btnHit").addEventListener("click", function () { damage(18); });
+  var btnHeal = document.getElementById("btnHeal");
+  btnHeal.addEventListener("click", function () {
+    var now = Date.now();
+    if (now < healCdUntil) { toast("🧪 藥水冷卻中…"); return; }
+    healCdUntil = now + 3000;
+    hp = Math.min(100, hp + 30); mp = Math.min(100, mp + 15);
+    orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal");
+    simLog("🧪 喝下回復藥水 <b>+30 HP</b> · HP " + hp + "%", "good");
+    renderSim();
+    btnHeal.disabled = true; btnHeal.textContent = "🧪 冷卻中…";
+    setTimeout(function () { btnHeal.disabled = false; btnHeal.textContent = "🧪 喝水回復 +30"; }, 3000);
+  });
+  var thrRange = document.getElementById("thrRange"), thrVal = document.getElementById("thrVal");
+  thrRange.addEventListener("input", function () {
+    thr = parseInt(thrRange.value, 10);
+    thrVal.textContent = thr + "%";
+    renderSim(); checkTrigger();
+  });
+  var btnCruise = document.getElementById("btnCruise");
+  btnCruise.addEventListener("click", function () {
+    cruise = !cruise;
+    btnCruise.classList.toggle("on", cruise);
+    btnCruise.setAttribute("aria-pressed", String(cruise));
+    btnCruise.textContent = cruise ? "🚶 自動巡航：開" : "🚶 自動巡航：關";
+    if (cruise) {
+      simLog("🚶 自動巡航開始 — 模擬持續受傷", "good");
+      cruiseTimer = setInterval(function () { damage(2 + Math.floor(Math.random() * 5)); }, 650);
+    } else {
+      clearInterval(cruiseTimer);
+      simLog("⏹️ 自動巡航結束");
+    }
+  });
+  simLog("🎯 監控迴圈就緒 — 按「自動巡航」或被打到低於 <b>35%</b> 看自動回復");
+  renderSim();
+
+  /* ---------- Screenshot gallery + lightbox ---------- */
+  var SHOTS = [
+    ["screenshots/01-health-monitor.png", "健康監控 Health Monitor"],
+    ["screenshots/02-inventory.png", "背包自動化 Inventory"],
+    ["screenshots/03-combo.png", "技能連段 Skill Combo"],
+    ["screenshots/04-status.png", "狀態 Status"],
+    ["screenshots/05-help.png", "說明 Help"],
+    ["screenshots/06-version.png", "版本檢查與更新 Version"],
+    ["screenshots/07-about.png", "關於 About"],
+    ["screenshots/08-settings.png", "工具設定 Settings"]
+  ];
+  SHOTS.forEach(function (s) { var im = new Image(); im.src = s[0]; });
+  var gImg = document.getElementById("gImg"), gCap = document.getElementById("gCap"),
+      gCount = document.getElementById("gCount"), gMain = document.getElementById("gMain"),
+      gProg = document.getElementById("gProg"), idx = 0, autoTimer = null, idleTimer = null;
+  var thumbsWrap = document.getElementById("gThumbs"), thumbBtns = [];
+  SHOTS.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "g-thumb" + (i === 0 ? " sel" : "");
+    b.setAttribute("aria-label", s[1]);
+    b.innerHTML = '<img src="' + s[0] + '" alt="" loading="lazy">';
+    b.addEventListener("click", function () { go(i); manualNav(); });
+    thumbsWrap.appendChild(b); thumbBtns.push(b);
+  });
+  function go(i) {
+    idx = (i + SHOTS.length) % SHOTS.length;
+    gImg.classList.add("fade");
+    setTimeout(function () {
+      gImg.src = SHOTS[idx][0]; gImg.alt = SHOTS[idx][1];
+      gCap.textContent = SHOTS[idx][1];
+      gCount.textContent = (idx + 1) + " / " + SHOTS.length;
+      thumbBtns.forEach(function (b, j) { b.classList.toggle("sel", j === idx); });
+      gImg.classList.remove("fade");
+      var sel = thumbBtns[idx];
+      if (sel) sel.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest", inline: "center" });
+    }, RM ? 0 : 180);
+    restartProg();
+  }
+  function restartProg() {
+    gProg.classList.remove("run"); void gProg.offsetWidth;
+    if (!RM && !autoPaused) gProg.classList.add("run");
+  }
+  var autoPaused = false;
+  function startAuto() {
+    stopAuto();
+    if (RM) return;
+    autoTimer = setInterval(function () { go(idx + 1); }, 5000);
+  }
+  function stopAuto() { if (autoTimer) clearInterval(autoTimer); autoTimer = null; }
+  function manualNav() {
+    autoPaused = true; gProg.classList.remove("run");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { autoPaused = false; restartProg(); startAuto(); }, 9000);
+  }
+  document.getElementById("gPrev").addEventListener("click", function (e) { e.stopPropagation(); go(idx - 1); manualNav(); });
+  document.getElementById("gNext").addEventListener("click", function (e) { e.stopPropagation(); go(idx + 1); manualNav(); });
+  gMain.addEventListener("mouseenter", function () { autoPaused = true; gProg.classList.remove("run"); });
+  gMain.addEventListener("mouseleave", function () { if (!idleTimer) { autoPaused = false; restartProg(); } });
+  gMain.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { go(idx - 1); manualNav(); }
+    if (e.key === "ArrowRight") { go(idx + 1); manualNav(); }
+  });
+  startAuto();
+
+  /* Lightbox */
+  var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
+  function openLb() {
+    lbImg.src = SHOTS[idx][0]; lbImg.alt = SHOTS[idx][1]; lbCap.textContent = SHOTS[idx][1];
+    lb.classList.add("open"); document.body.style.overflow = "hidden";
+    document.getElementById("lbClose").focus();
+  }
+  function closeLb() { lb.classList.remove("open"); document.body.style.overflow = ""; gMain.focus(); }
+  function lbGo(d) {
+    idx = (idx + d + SHOTS.length) % SHOTS.length;
+    lbImg.src = SHOTS[idx][0]; lbImg.alt = SHOTS[idx][1]; lbCap.textContent = SHOTS[idx][1];
+    go(idx);
+  }
+  gImg.addEventListener("click", openLb);
+  document.getElementById("heroImg").addEventListener("click", function () { idx = 0; go(0); openLb(); });
+  document.getElementById("lbClose").addEventListener("click", closeLb);
+  document.getElementById("lbPrev").addEventListener("click", function () { lbGo(-1); });
+  document.getElementById("lbNext").addEventListener("click", function () { lbGo(1); });
+  lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener("keydown", function (e) {
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") closeLb();
+    if (e.key === "ArrowLeft") lbGo(-1);
+    if (e.key === "ArrowRight") lbGo(1);
+  });
+})();
 </script>
 
 </body>

@@ -4,26 +4,51 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 — 頁面未找到 / Page Not Found</title>
+  <link rel="icon" href="og-image.png">
   <meta http-equiv="refresh" content="5;url=https://sid-1996.github.io/PathofExile-Sid-GameTools_HealthMonitor/">
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-      background: #0d1117; color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(ellipse 60% 45% at 50% 0%, rgba(200,170,110,.18), transparent 70%), #0b0a08;
+      color: #ede6d6;
       display: flex; align-items: center; justify-content: center;
-      min-height: 100vh; margin: 0; text-align: center;
+      min-height: 100vh; text-align: center; overflow: hidden;
     }
-    .box { max-width: 480px; padding: 40px 20px; }
-    h1 { font-size: 3rem; margin-bottom: 8px; }
-    p { color: #8b949e; }
-    a { color: #58a6ff; }
+    .box { max-width: 520px; padding: 40px 20px; animation: in .7s cubic-bezier(.2,.8,.3,1) both; }
+    @keyframes in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    h1 {
+      font-family: Georgia, "Noto Serif TC", serif; font-size: clamp(4.5rem, 16vw, 7rem); line-height: 1;
+      background: linear-gradient(180deg, #fff6dd, #e8c987 55%, #9a7c46);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 60px rgba(200,170,110,.25);
+      animation: float 3.2s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .rule { width: 120px; height: 1px; margin: 22px auto; background: linear-gradient(90deg, transparent, #c8aa6e, transparent); }
+    p { color: #a2987f; }
+    .btn {
+      display: inline-block; margin-top: 26px; padding: 13px 34px; border-radius: 10px; font-weight: 600;
+      background: linear-gradient(135deg, #e8c987, #a5854e); color: #1a1409; text-decoration: none;
+      border: 1px solid #e8c987; transition: .25s; box-shadow: 0 6px 26px rgba(200,170,110,.35);
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(200,170,110,.55); }
+    .bar { height: 3px; background: #2e2820; border-radius: 99px; margin: 26px auto 0; max-width: 320px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8a744a, #e8c987); animation: shrink 5s linear forwards; }
+    @keyframes shrink { from { width: 100%; } to { width: 0%; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
   </style>
 </head>
 <body>
   <div class="box">
     <h1>404</h1>
+    <div class="rule"></div>
     <p>頁面未找到 · Page Not Found</p>
-    <p style="margin-top:12px">5 秒後自動返回首頁</p>
-    <p style="margin-top:20px"><a href="https://sid-1996.github.io/PathofExile-Sid-GameTools_HealthMonitor/">← 返回首頁</a></p>
+    <p style="margin-top:10px">這個傳送點不存在，5 秒後自動返回首頁…</p>
+    <a class="btn" href="https://sid-1996.github.io/PathofExile-Sid-GameTools_HealthMonitor/">← 返回首頁</a>
+    <div class="bar"><i></i></div>
   </div>
 </body>
 </html>
