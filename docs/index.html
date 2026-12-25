@@ -292,6 +292,75 @@
     .sim-log li.good { border-left-color: var(--green); color: #c4dfa8; }
     @keyframes log-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
+    /* ===== PoE2-style pixel HUD (original sprites in docs/pixel/) ===== */
+    .sim-panel.wide { grid-column: 1 / -1; }
+    .hud-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 26px; }
+    .px-orb { width: 132px; height: 132px; display: block; image-rendering: pixelated; }
+    .orb-holder { position: relative; width: 132px; height: 132px; margin: 0 auto; }
+    .orb-holder .val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 1.6rem; font-weight: 700; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.9); z-index: 2; }
+    .orb-wrap.danger .px-orb { filter: drop-shadow(0 0 16px rgba(209,75,63,.95)); animation: orb-alarm2 .8s ease-in-out infinite; }
+    @keyframes orb-alarm2 { 50% { filter: drop-shadow(0 0 28px rgba(209,75,63,1)); } }
+    .orb-wrap.flash-heal .px-orb { animation: orb-heal2 .55s ease; }
+    @keyframes orb-heal2 { 0% { filter: drop-shadow(0 0 24px rgba(127,174,90,1)); } 100% { filter: none; } }
+    .spirit-lab { color: var(--gold-bright); font-size: .75rem; letter-spacing: 1px; margin-top: 2px; }
+    .hud-side { text-align: center; min-width: 96px; }
+    .flask-btn { background: none; border: 0; cursor: pointer; padding: 4px; border-radius: 10px; transition: transform .2s; }
+    .flask-btn:hover { transform: translateY(-4px); }
+    .flask-btn:active { transform: translateY(0) scale(.94); }
+    .flask-btn img { width: 54px; image-rendering: pixelated; display: block; margin: 0 auto; filter: drop-shadow(0 5px 9px rgba(0,0,0,.55)); }
+    .flask-btn.empty img { filter: grayscale(1) brightness(.5); }
+    .segs { display: flex; gap: 3px; justify-content: center; margin-top: 7px; }
+    .segs i { width: 11px; height: 6px; background: #33291a; border: 1px solid #4a3a20; border-radius: 2px; }
+    .segs i.on { background: linear-gradient(#ff9a84, #a52a20); }
+    .segs.mana i.on { background: linear-gradient(#8fc0ff, #3565ab); }
+    .flask-lab { font-size: .75rem; color: var(--text-muted); margin-top: 6px; }
+    .mini-kbd { display: inline-block; padding: 0 6px; font-size: .68rem; font-weight: 700; color: var(--gold-bright); background: #262019; border: 1px solid var(--gold-dim); border-bottom-width: 2px; border-radius: 4px; }
+    .charms { display: flex; gap: 7px; justify-content: center; margin-top: 12px; }
+    .charm { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 7px; background: #100d09; display: flex; align-items: center; justify-content: center; cursor: help; }
+    .charm img { width: 27px; image-rendering: pixelated; }
+    .charms.hit .charm { animation: charm-hit .6s ease; }
+    @keyframes charm-hit { 40% { border-color: var(--gold-bright); box-shadow: 0 0 16px rgba(232,201,135,.85); } }
+    .hud-center { flex: 1; min-width: 240px; text-align: center; }
+    .skillbar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .slot { position: relative; width: 62px; height: 62px; background: radial-gradient(circle at 50% 38%, #2a2013, #120e09); border: 2px solid #5a4a2e; border-radius: 9px; cursor: pointer; padding: 7px; transition: .2s; box-shadow: inset 0 0 14px #000; }
+    .slot img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+    .slot:hover { border-color: var(--gold-bright); transform: translateY(-3px); }
+    .slot:active { transform: translateY(0) scale(.95); }
+    .slot .key { position: absolute; top: 2px; left: 5px; font-size: .6rem; font-weight: 700; color: var(--gold-bright); letter-spacing: .5px; text-shadow: 0 1px 3px #000; }
+    .slot .cost { position: absolute; bottom: 2px; right: 5px; font-size: .62rem; color: #8fc0ff; text-shadow: 0 1px 3px #000; }
+    .slot.nomp img { filter: grayscale(.75) brightness(.55); }
+    .slot.cast { animation: slot-cast .3s ease; }
+    @keyframes slot-cast { 40% { border-color: #fff; box-shadow: 0 0 24px rgba(232,201,135,.95); } }
+    .xpbar { display: flex; gap: 2px; margin: 18px auto 6px; max-width: 430px; }
+    .xpbar i { flex: 1; height: 7px; background: #2a1420; border: 1px solid #4a2438; }
+    .xpbar i.on { background: linear-gradient(180deg, #e06ab0, #9c3673); }
+    .xp-lab { font-size: .75rem; color: var(--text-muted); letter-spacing: 1.5px; }
+    .px-img { image-rendering: pixelated; }
+    .loot-row { display: flex; gap: 16px; align-items: flex-end; margin-top: 16px; flex-wrap: wrap; }
+    .loot { text-align: center; cursor: help; background: none; border: 0; padding: 0; font-family: inherit; }
+    .loot img { width: 44px; image-rendering: pixelated; transition: .2s; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+    .loot:hover img { transform: translateY(-3px) scale(1.1); }
+    .loot span { display: block; font-size: .7rem; color: var(--text-muted); margin-top: 4px; }
+    .hero-orb { width: 38px; height: 38px; image-rendering: pixelated; }
+    .float-chip.hpmini { display: flex; align-items: center; gap: 9px; width: auto; }
+    @media (min-width: 821px) {
+      .sim-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    }
+    @media (max-width: 640px) {
+      .px-orb, .orb-holder { width: 104px; height: 104px; }
+    }
+    /* PoE-style tooltip */
+    #pxTip { position: fixed; z-index: 450; width: 262px; pointer-events: none; opacity: 0; transform: translateY(5px); transition: opacity .18s, transform .18s; background: rgba(7,7,9,.97); border: 1px solid #8a744a; border-radius: 3px; box-shadow: 0 16px 44px rgba(0,0,0,.8); overflow: hidden; }
+    #pxTip.show { opacity: 1; transform: none; }
+    .tt-head { padding: 8px 12px 8px; text-align: center; border-bottom: 1px solid #3a352a; background: linear-gradient(180deg, rgba(255,255,255,.07), transparent); }
+    .tt-name { font-family: var(--serif); font-weight: 700; font-size: 1rem; line-height: 1.3; }
+    .tt-base { font-size: .82rem; color: #cfcfcf; }
+    .tt-body { padding: 9px 14px 11px; font-size: .84rem; line-height: 1.55; }
+    .tt-line { color: #d8d2c2; text-align: center; }
+    .tt-affix { color: #9a9aff; text-align: center; }
+    .tt-req { color: #a19e9d; text-align: center; font-size: .8rem; }
+    .tt-flavour { color: #c98d4e; font-style: italic; text-align: center; font-size: .8rem; margin-top: 7px; }
+
     /* ===== Gallery ===== */
     .gallery-main {
       position: relative; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
@@ -505,7 +574,7 @@
       <div class="hero-shot" id="heroShot">
         <span class="float-chip live"><span class="dot-live"></span> 血量監控中 · LIVE</span>
         <img src="screenshots/01-health-monitor.png" alt="健康監控 Health Monitor — 工具主介面" id="heroImg">
-        <span class="float-chip hpmini">HP <span id="heroHpTxt">72%</span><span class="bar"><i></i></span></span>
+        <span class="float-chip hpmini"><canvas class="hero-orb" id="cvHero" width="56" height="56"></canvas>HP <span id="heroHpTxt">72%</span></span>
       </div>
     </div>
   </div>
@@ -558,31 +627,68 @@
     <h2 class="rv">🩸 血量監控模擬 <span class="en">Interactive Demo — try it!</span></h2>
     <p class="lead rv">這就是工具的核心玩法：持續讀取血球百分比，低於你設定的閾值就自動補血。拉看看閾值滑桿、按「巡航」讓它自己打一輪怪 —— 觸發時球體會亮紅警告。</p>
     <div class="sim-grid">
-      <div class="sim-panel rv">
-        <div class="orbs">
-          <div class="orb-wrap">
-            <div class="orb hp" id="orbHp"><div class="fill" id="fillHp"></div><div class="val" id="valHp">100</div><div class="shine"></div></div>
-            <div class="orb-lab"><strong>HP</strong> 生命</div>
+      <div class="sim-panel rv wide">
+        <div class="hud-row">
+          <div class="orb-wrap" id="orbHp">
+            <div class="orb-holder"><canvas class="px-orb" id="cvHp" width="56" height="56" aria-label="生命球"></canvas><div class="val" id="valHp">100</div></div>
+            <div class="orb-lab"><strong>HP</strong> 生命 · 左下球</div>
+          </div>
+          <div class="hud-side">
+            <button type="button" class="flask-btn" id="flaskLifeBtn" data-tip="flaskLife" aria-label="生命藥水，點按回復生命">
+              <img class="px-img" src="pixel/flask-life.png" alt="生命藥水瓶（像素圖）">
+            </button>
+            <div class="segs" id="lifeSegs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="flask-lab">生命藥水 <span class="mini-kbd">Q</span></div>
+            <div class="charms" id="charmRow">
+              <span class="charm" tabindex="0" data-tip="charmFrost"><img class="px-img" src="pixel/charm-frost.png" alt="冰霜護符（像素圖）"></span>
+              <span class="charm" tabindex="0" data-tip="charmEmber"><img class="px-img" src="pixel/charm-ember.png" alt="火焰護符（像素圖）"></span>
+            </div>
+          </div>
+          <div class="hud-center">
+            <div class="skillbar" role="group" aria-label="技能列，點按施放">
+              <button type="button" class="slot" data-skill="0" data-tip="skill0"><img class="px-img" src="pixel/gem-fire.png" alt="火球術寶石"><span class="key">LMB</span><span class="cost">12</span></button>
+              <button type="button" class="slot" data-skill="1" data-tip="skill1"><img class="px-img" src="pixel/gem-bolt.png" alt="閃電箭寶石"><span class="key">RMB</span><span class="cost">18</span></button>
+              <button type="button" class="slot" data-skill="2" data-tip="skill2"><img class="px-img" src="pixel/gem-frost.png" alt="寒霜新星寶石"><span class="key">Q</span><span class="cost">10</span></button>
+              <button type="button" class="slot" data-skill="3" data-tip="skill3"><img class="px-img" src="pixel/gem-chaos.png" alt="混沌飛彈寶石"><span class="key">SPACE</span><span class="cost">22</span></button>
+            </div>
+            <div class="xpbar" id="xpBar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="xp-lab">EXP <span id="xpPct">12%</span> · 每格 5%</div>
+          </div>
+          <div class="hud-side">
+            <button type="button" class="flask-btn" id="flaskManaBtn" data-tip="flaskMana" aria-label="魔力藥水，點按回復魔力">
+              <img class="px-img" src="pixel/flask-mana.png" alt="魔力藥水瓶（像素圖）">
+            </button>
+            <div class="segs mana" id="manaSegs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="flask-lab">魔力藥水 <span class="mini-kbd">E</span></div>
           </div>
           <div class="orb-wrap">
-            <div class="orb mp"><div class="fill" id="fillMp"></div><div class="val" id="valMp">100</div><div class="shine"></div></div>
-            <div class="orb-lab"><strong>MP</strong> 魔力</div>
+            <div class="orb-holder"><canvas class="px-orb" id="cvMp" width="56" height="56" aria-label="魔力球"></canvas><div class="val" id="valMp">100</div></div>
+            <div class="orb-lab"><strong>MP</strong> 魔力 · 右下球</div>
+            <div class="spirit-lab">SPIRIT 金弧</div>
           </div>
         </div>
-        <p class="hint" style="text-align:center;margin-top:16px;margin-bottom:0">即時讀數 · 每 120ms 掃描一次（網頁模擬）</p>
+        <p class="hint" style="text-align:center;margin-top:18px;margin-bottom:0">版面比照 PoE2：左生命球、右魔力球＋金色 Spirit 弧、藥水在球旁、技能列靠右下、底部經驗條。圖標皆為本站手寫像素圖譜（<code>tools/make_pixel_art.py</code>），非遊戲資產。</p>
       </div>
-      <div class="sim-panel rv">
+      <div class="sim-panel rv wide">
         <h3>控制面板</h3>
-        <p class="hint">模擬工具的監控迴圈：傷害、補血、閾值觸發。</p>
+        <p class="hint">模擬工具的監控迴圈：傷害、補血、閾值觸發。藥水每次消耗 10 蓄量，巡航擊殺回復蓄量。</p>
         <div class="sim-controls">
-          <div class="ctl-row">
-            <button type="button" class="sim-btn dmg" id="btnHit">💥 受傷 −18</button>
-            <button type="button" class="sim-btn heal" id="btnHeal">🧪 喝水回復 +30</button>
-            <button type="button" class="sim-btn" id="btnCruise" aria-pressed="false">🚶 自動巡航：關</button>
-          </div>
-          <div class="thr-wrap">
-            <label for="thrRange"><span>自動補血閾值（低於此值觸發）</span><b id="thrVal">35%</b></label>
-            <input type="range" id="thrRange" min="5" max="90" value="35" step="1">
+          <div>
+            <div class="ctl-row">
+              <button type="button" class="sim-btn dmg" id="btnHit">💥 受傷 −18</button>
+              <button type="button" class="sim-btn heal" id="btnHeal">🧪 喝生命藥水 +30</button>
+              <button type="button" class="sim-btn" id="btnCruise" aria-pressed="false">🚶 自動巡航：關</button>
+            </div>
+            <div class="thr-wrap" style="margin-top:18px">
+              <label for="thrRange"><span>自動補血閾值（低於此值觸發）</span><b id="thrVal">35%</b></label>
+              <input type="range" id="thrRange" min="5" max="90" value="35" step="1">
+            </div>
+            <div class="loot-row" aria-label="戰利品展示，hover 查看說明">
+              <button type="button" class="loot" data-tip="sword"><img class="px-img" src="pixel/sword.png" alt="劍（像素圖）"><span>裂空之刃</span></button>
+              <button type="button" class="loot" data-tip="chaos"><img class="px-img" src="pixel/chaos-orb.png" alt="混沌石（像素圖）"><span>混沌石</span></button>
+              <button type="button" class="loot" data-tip="divine"><img class="px-img" src="pixel/divine-orb.png" alt="神聖石（像素圖）"><span>神聖石</span></button>
+              <button type="button" class="loot" data-tip="scroll"><img class="px-img" src="pixel/scroll.png" alt="智慧卷軸（像素圖）"><span>智慧卷軸</span></button>
+            </div>
           </div>
           <ul class="sim-log" id="simLog" aria-live="polite"></ul>
         </div>
@@ -902,6 +1008,7 @@
   <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="下一張">›</button>
 </div>
 
+<div id="pxTip" role="tooltip"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <button type="button" id="toTop" aria-label="回到頂部">↑</button>
 
@@ -1073,10 +1180,16 @@
 
   /* ---------- Live HP/MP simulator ---------- */
   var hp = 100, mp = 100, thr = 35, armed = true, cruise = false, cruiseTimer = null, healCdUntil = 0;
-  var fillHp = document.getElementById("fillHp"), valHp = document.getElementById("valHp"),
-      fillMp = document.getElementById("fillMp"), valMp = document.getElementById("valMp"),
+  var lifeCharges = 60, mpCharges = 60, xp = 12;
+  var SKILL_COSTS = [12, 18, 10, 22];
+  var valHp = document.getElementById("valHp"), valMp = document.getElementById("valMp"),
       orbHpEl = document.getElementById("orbHp"), logEl = document.getElementById("simLog"),
-      heroHpTxt = document.getElementById("heroHpTxt");
+      heroHpTxt = document.getElementById("heroHpTxt"),
+      skillBtns = document.querySelectorAll(".slot"),
+      lifeSegsEl = document.getElementById("lifeSegs"), manaSegsEl = document.getElementById("manaSegs"),
+      xpBarEl = document.getElementById("xpBar"), xpPctEl = document.getElementById("xpPct"),
+      flaskLifeBtn = document.getElementById("flaskLifeBtn"), flaskManaBtn = document.getElementById("flaskManaBtn"),
+      btnHealEl = document.getElementById("btnHeal");
   function simLog(html, cls) {
     var li = document.createElement("li");
     if (cls) li.className = cls;
@@ -1084,12 +1197,22 @@
     logEl.insertBefore(li, logEl.firstChild);
     while (logEl.children.length > 5) logEl.removeChild(logEl.lastChild);
   }
+  function setSegs(el, charges) {
+    if (!el) return;
+    var on = Math.floor(charges / 10);
+    for (var i = 0; i < el.children.length; i++) el.children[i].classList.toggle("on", i < on);
+  }
   function renderSim() {
-    fillHp.style.height = hp + "%"; valHp.textContent = hp;
-    fillMp.style.height = mp + "%"; valMp.textContent = mp;
+    valHp.textContent = hp; valMp.textContent = mp;
     orbHpEl.classList.toggle("danger", hp < thr);
-    if (heroHpTxt) heroHpTxt.textContent = hp + "%";
     if (hp > thr + 8) armed = true;
+    skillBtns.forEach(function (b, i) { b.classList.toggle("nomp", mp < SKILL_COSTS[i]); });
+    setSegs(lifeSegsEl, lifeCharges); setSegs(manaSegsEl, mpCharges);
+    if (flaskLifeBtn) flaskLifeBtn.classList.toggle("empty", lifeCharges < 10);
+    if (flaskManaBtn) flaskManaBtn.classList.toggle("empty", mpCharges < 10);
+    if (btnHealEl) btnHealEl.disabled = lifeCharges < 10 || Date.now() < healCdUntil;
+    if (xpBarEl) for (var j = 0; j < xpBarEl.children.length; j++) xpBarEl.children[j].classList.toggle("on", j < Math.round(xp / 5));
+    if (xpPctEl) xpPctEl.textContent = Math.floor(xp) + "%";
   }
   function checkTrigger() {
     if (hp < thr && armed) {
@@ -1099,6 +1222,8 @@
       orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal");
       simLog("🩸 <b>低於閾值 " + thr + "%</b> — 自動回復已觸發（+28 HP）", "warn");
       toast("🩸 低血量！自動回復觸發 +28");
+      var crow = document.getElementById("charmRow");
+      if (crow) { crow.classList.remove("hit"); void crow.offsetWidth; crow.classList.add("hit"); }
       renderSim();
     }
   }
@@ -1109,18 +1234,27 @@
     if (hp === 0) { simLog("💀 <b>HP 歸零</b> — 模擬重置", "warn"); setTimeout(function () { hp = 100; mp = 100; armed = true; renderSim(); simLog("✨ 已復活回滿狀態", "good"); }, 900); }
   }
   document.getElementById("btnHit").addEventListener("click", function () { damage(18); });
-  var btnHeal = document.getElementById("btnHeal");
-  btnHeal.addEventListener("click", function () {
+  function flashHeal() { orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal"); }
+  function doHeal() {
     var now = Date.now();
     if (now < healCdUntil) { toast("🧪 藥水冷卻中…"); return; }
-    healCdUntil = now + 3000;
-    hp = Math.min(100, hp + 30); mp = Math.min(100, mp + 15);
-    orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal");
-    simLog("🧪 喝下回復藥水 <b>+30 HP</b> · HP " + hp + "%", "good");
+    if (lifeCharges < 10) { toast("🧪 生命藥水蓄量不足 — 巡航擊殺可回復蓄量"); return; }
+    healCdUntil = now + 3000; lifeCharges -= 10;
+    hp = Math.min(100, hp + 30);
+    flashHeal();
+    simLog("🧪 生命藥水 <b>+30 HP</b> · 消耗 10 蓄量（剩 " + lifeCharges + "）", "good");
     renderSim();
-    btnHeal.disabled = true; btnHeal.textContent = "🧪 冷卻中…";
-    setTimeout(function () { btnHeal.disabled = false; btnHeal.textContent = "🧪 喝水回復 +30"; }, 3000);
-  });
+    setTimeout(renderSim, 3000);
+  }
+  function doMana() {
+    if (mpCharges < 10) { toast("🔵 魔力藥水蓄量不足 — 巡航擊殺可回復蓄量"); return; }
+    mpCharges -= 10; mp = Math.min(100, mp + 35);
+    simLog("🔵 魔力藥水 <b>+35 MP</b> · 消耗 10 蓄量（剩 " + mpCharges + "）", "good");
+    renderSim();
+  }
+  btnHealEl.addEventListener("click", doHeal);
+  if (flaskLifeBtn) flaskLifeBtn.addEventListener("click", doHeal);
+  if (flaskManaBtn) flaskManaBtn.addEventListener("click", doMana);
   var thrRange = document.getElementById("thrRange"), thrVal = document.getElementById("thrVal");
   thrRange.addEventListener("input", function () {
     thr = parseInt(thrRange.value, 10);
@@ -1135,7 +1269,13 @@
     btnCruise.textContent = cruise ? "🚶 自動巡航：開" : "🚶 自動巡航：關";
     if (cruise) {
       simLog("🚶 自動巡航開始 — 模擬持續受傷", "good");
-      cruiseTimer = setInterval(function () { damage(2 + Math.floor(Math.random() * 5)); }, 650);
+      cruiseTimer = setInterval(function () {
+        damage(2 + Math.floor(Math.random() * 5));
+        lifeCharges = Math.min(60, lifeCharges + 3); mpCharges = Math.min(60, mpCharges + 3);
+        xp += 0.8 + Math.random() * 0.9;
+        if (xp >= 100) { xp -= 100; simLog("⭐ <b>升級！</b> EXP 歸零重新累積", "good"); toast("⭐ 升級！"); }
+        renderSim();
+      }, 650);
     } else {
       clearInterval(cruiseTimer);
       simLog("⏹️ 自動巡航結束");
@@ -1143,6 +1283,135 @@
   });
   simLog("🎯 監控迴圈就緒 — 按「自動巡航」或被打到低於 <b>35%</b> 看自動回復");
   renderSim();
+
+  /* ---------- Pixel orbs (canvas liquid + generated glass sprite) ---------- */
+  var glassImg = new Image(); glassImg.src = "pixel/orb-glass.png";
+  var PAL_HP = ["#ff9a84", "#e0493a", "#b03327", "#7e2119"], PAL_MP = ["#a8d0ff", "#5b8fd4", "#3565ab", "#1d3a63"];
+  function drawOrb(cv, frac, pal, t, spirit) {
+    if (!cv) return;
+    var ctx = cv.getContext("2d"), S = cv.width, c = (S - 1) / 2, R = S / 2 - 1;
+    ctx.clearRect(0, 0, S, S);
+    var surf = S - Math.max(0, Math.min(1, frac)) * S * 0.92;
+    for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
+      var dx = x - c, dy = y - c;
+      if (dx * dx + dy * dy > R * R) continue;
+      var wv = Math.sin(x * 0.45 + t / 280) * 1.3 + Math.sin(x * 0.13 - t / 470) * 0.8;
+      var top = surf + wv;
+      if (y >= top) {
+        if (y < top + 1.6) ctx.fillStyle = pal[0];
+        else { var d = (y - top) / Math.max(1, S - surf); ctx.fillStyle = pal[1 + Math.min(2, Math.floor(d * 2.4))]; }
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+    if (spirit > 0) { // gold Spirit arc along the top rim (PoE2 mana globe)
+      var a0 = -168, a1 = a0 + spirit * 150;
+      for (var sy = 0; sy < S; sy++) for (var sx = 0; sx < S; sx++) {
+        var sdx = sx - c, sdy = sy - c, sd = Math.sqrt(sdx * sdx + sdy * sdy);
+        if (sd < R - 3.4 || sd > R - 1.3) continue;
+        var ang = Math.atan2(sdy, sdx) * 180 / Math.PI;
+        if (ang > -180 && ang < -90) ang += 360; // range measured from top (-90)
+        var rel = ang + 90; // 0 at top, clockwise positive-ish
+        if (rel < 0) rel += 360;
+        if (rel <= spirit * 150) { ctx.fillStyle = (sx + sy) % 2 ? "#e8c987" : "#b97f1e"; ctx.fillRect(sx, sy, 1, 1); }
+        void a0; void a1;
+      }
+    }
+    for (var i = 0; i < 7; i++) { // rising bubbles
+      var bx = Math.round(c + Math.sin(i * 2.399 + t / 2600 * (i + 1)) * R * 0.55);
+      var by = Math.round(S - ((t * (0.009 + i * 0.0016) + i * 13) % Math.max(8, S * 0.75)));
+      if (by > surf + 2 && by < S - 2 && Math.abs(bx - c) < R) { ctx.fillStyle = pal[0]; ctx.fillRect(bx, by, 1, 1); }
+    }
+    if (glassImg.complete && glassImg.naturalWidth) ctx.drawImage(glassImg, 0, 0, S, S);
+  }
+  var cvHpEl = document.getElementById("cvHp"), cvMpEl = document.getElementById("cvMp"), cvHeroEl = document.getElementById("cvHero");
+  var simVis = false, heroVis = false;
+  if ("IntersectionObserver" in window) {
+    var orbsIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.target.id === "simulator") simVis = e.isIntersecting; else heroVis = e.isIntersecting; });
+    }, { threshold: 0.05 });
+    var simSec = document.getElementById("simulator"), heroSec = document.querySelector(".hero");
+    if (simSec) orbsIO.observe(simSec);
+    if (heroSec) orbsIO.observe(heroSec);
+  } else { simVis = heroVis = true; }
+  var lastOrbDraw = 0;
+  function orbLoop(ts) {
+    requestAnimationFrame(orbLoop);
+    if (RM || document.hidden || ts - lastOrbDraw < 40) return;
+    lastOrbDraw = ts;
+    if (simVis) { drawOrb(cvHpEl, hp / 100, PAL_HP, ts, 0); drawOrb(cvMpEl, mp / 100, PAL_MP, ts, 0.62); }
+    if (heroVis && cvHeroEl) {
+      var f = 0.55 + 0.22 * Math.sin(ts / 2400);
+      drawOrb(cvHeroEl, f, PAL_HP, ts, 0);
+      if (heroHpTxt) heroHpTxt.textContent = Math.round(f * 100) + "%";
+    }
+  }
+  if (RM) { drawOrb(cvHpEl, 1, PAL_HP, 0, 0); drawOrb(cvMpEl, 1, PAL_MP, 0, 0.62); if (cvHeroEl) drawOrb(cvHeroEl, 0.66, PAL_HP, 0, 0); }
+  else requestAnimationFrame(orbLoop);
+
+  /* ---------- Skill bar casting ---------- */
+  var SKILLS = [
+    { name: "火球術", en: "Fireball", desc: "投擲火焰寶石，命中時造成火焰傷害並點燃敵人。" },
+    { name: "閃電箭", en: "Lightning Arrow", desc: "射出導電箭矢，閃電傷害並連鎖至附近敵人。" },
+    { name: "寒霜新星", en: "Frost Nova", desc: "以自身為中心爆發寒霜，緩速並擊碎凍結敵人。" },
+    { name: "混沌飛彈", en: "Chaos Missile", desc: "混沌能量飛彈，持續侵蝕並留下混沌池。" }
+  ];
+  skillBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var i = parseInt(btn.dataset.skill, 10), s = SKILLS[i];
+      btn.classList.remove("cast"); void btn.offsetWidth; btn.classList.add("cast");
+      if (mp < s.cost) { simLog("🔵 <b>" + s.name + "</b> 魔力不足（需要 " + s.cost + " MP）", "warn"); toast("🔵 魔力不足！喝點魔力藥水"); return; }
+      mp -= s.cost;
+      simLog("✨ 施放 <b>" + s.name + "</b> · <span style='color:#8fc0ff'>−" + s.cost + " MP</span>");
+      renderSim();
+    });
+  });
+
+  /* ---------- PoE-style tooltip ---------- */
+  var tipEl = document.getElementById("pxTip");
+  var RAR = { normal: "#c8c8c8", magic: "#8f8fff", rare: "#e8e37a", unique: "#d99a4e", gem: "#74cabf", currency: "#aa9e82" };
+  function tt(name, color, base, lines, flavour) {
+    var h = '<div class="tt-head"><div class="tt-name" style="color:' + color + '">' + name + '</div>';
+    if (base) h += '<div class="tt-base">' + base + '</div>';
+    h += '</div><div class="tt-body">';
+    lines.forEach(function (l) { h += '<div class="' + l[1] + '">' + l[0] + '</div>'; });
+    if (flavour) h += '<div class="tt-flavour">' + flavour + '</div>';
+    return h + '</div>';
+  }
+  function tipFor(key) {
+    switch (key) {
+      case "flaskLife": return { c: RAR.rare, h: tt("生命藥水", RAR.rare, "Life Flask", [["Recovers 30% Life on use", "tt-line"], ["Consumes 10 of " + lifeCharges + " Charges on use", "tt-line"], ["Currently has " + lifeCharges + " Charges", "tt-affix"]], "Right click to drink.（點按藥水圖標也可）") };
+      case "flaskMana": return { c: RAR.rare, h: tt("魔力藥水", RAR.rare, "Mana Flask", [["Recovers 35% Mana on use", "tt-line"], ["Consumes 10 of " + mpCharges + " Charges on use", "tt-line"], ["Currently has " + mpCharges + " Charges", "tt-affix"]], "Right click to drink.（點按藥水圖標也可）") };
+      case "charmFrost": return { c: RAR.magic, h: tt("冰霜護符", RAR.magic, "Charm", [["被凍結時自動觸發", "tt-affix"], ["免疫凍結 4 秒", "tt-line"]], "護符會自動守護你。") };
+      case "charmEmber": return { c: RAR.magic, h: tt("火焰護符", RAR.magic, "Charm", [["被點燃時自動觸發", "tt-affix"], ["免疫點燃 4 秒", "tt-line"]], "低血觸發自動補血時它也會亮一下。") };
+      case "sword": return { c: RAR.unique, h: tt("裂空之刃", RAR.unique, "細劍", [["物理傷害: 42-78", "tt-line"], ["攻擊速度: 1.45", "tt-line"], ["暴擊率: +35%", "tt-affix"], ["擊中時回復 2% 生命", "tt-affix"], ["+18% 移動速度", "tt-affix"]], "劍身如裂空之痕，唯快不破。") };
+      case "chaos": return { c: RAR.currency, h: tt("混沌石", RAR.currency, "通貨", [["重鑄稀有裝備的隨機詞綴", "tt-line"]], "Right click to use. （展示用圖標）") };
+      case "divine": return { c: RAR.currency, h: tt("神聖石", RAR.currency, "通貨", [["重鑄裝備詞綴的數值至最高範圍", "tt-line"]], "Right click to use. （展示用圖標）") };
+      case "scroll": return { c: RAR.normal, h: tt("智慧卷軸", RAR.normal, "卷軸", [["鑑定未鑑定的裝備", "tt-line"]], "知識就是力量。") };
+      default:
+        if (key.indexOf("skill") === 0) {
+          var i = parseInt(key.slice(5), 10), s = SKILLS[i];
+          return { c: RAR.gem, h: tt(s.name, RAR.gem, s.en + " · 技能寶石", [[s.desc, "tt-line"], ["消耗 " + s.cost + " 魔力", "tt-req"]]) };
+        }
+        return { c: RAR.normal, h: "" };
+    }
+  }
+  function showTip(elm) {
+    var t = tipFor(elm.dataset.tip || "");
+    if (!t.h) return;
+    tipEl.innerHTML = t.h; tipEl.style.borderColor = t.c;
+    tipEl.classList.add("show");
+    var r = elm.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    tipEl.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8) + "px";
+    var top = r.top - h - 12;
+    tipEl.style.top = (top < 8 ? r.bottom + 12 : top) + "px";
+  }
+  function hideTip() { tipEl.classList.remove("show"); }
+  document.querySelectorAll("[data-tip]").forEach(function (elm) {
+    elm.addEventListener("mouseenter", function () { showTip(elm); });
+    elm.addEventListener("mouseleave", hideTip);
+    elm.addEventListener("focus", function () { showTip(elm); });
+    elm.addEventListener("blur", hideTip);
+  });
 
   /* ---------- Screenshot gallery + lightbox ---------- */
   var SHOTS = [
