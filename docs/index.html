@@ -302,7 +302,6 @@
     @keyframes orb-alarm2 { 50% { filter: drop-shadow(0 0 28px rgba(209,75,63,1)); } }
     .orb-wrap.flash-heal .px-orb { animation: orb-heal2 .55s ease; }
     @keyframes orb-heal2 { 0% { filter: drop-shadow(0 0 24px rgba(127,174,90,1)); } 100% { filter: none; } }
-    .spirit-lab { color: var(--gold-bright); font-size: .75rem; letter-spacing: 1px; margin-top: 2px; }
     .hud-side { text-align: center; min-width: 96px; }
     .flask-btn { background: none; border: 0; cursor: pointer; padding: 4px; border-radius: 10px; transition: transform .2s; }
     .flask-btn:hover { transform: translateY(-4px); }
@@ -638,7 +637,7 @@
               <img class="px-img" src="pixel/flask-life.png" alt="生命藥水瓶（像素圖）">
             </button>
             <div class="segs" id="lifeSegs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="flask-lab">生命藥水 <span class="mini-kbd">Q</span></div>
+            <div class="flask-lab">生命藥水 <span class="mini-kbd">1</span></div>
             <div class="charms" id="charmRow">
               <span class="charm" tabindex="0" data-tip="charmFrost"><img class="px-img" src="pixel/charm-frost.png" alt="冰霜護符（像素圖）"></span>
               <span class="charm" tabindex="0" data-tip="charmEmber"><img class="px-img" src="pixel/charm-ember.png" alt="火焰護符（像素圖）"></span>
@@ -646,10 +645,10 @@
           </div>
           <div class="hud-center">
             <div class="skillbar" role="group" aria-label="技能列，點按施放">
-              <button type="button" class="slot" data-skill="0" data-tip="skill0"><img class="px-img" src="pixel/gem-fire.png" alt="火球術寶石"><span class="key">LMB</span><span class="cost">12</span></button>
-              <button type="button" class="slot" data-skill="1" data-tip="skill1"><img class="px-img" src="pixel/gem-bolt.png" alt="閃電箭寶石"><span class="key">RMB</span><span class="cost">18</span></button>
-              <button type="button" class="slot" data-skill="2" data-tip="skill2"><img class="px-img" src="pixel/gem-frost.png" alt="寒霜新星寶石"><span class="key">Q</span><span class="cost">10</span></button>
-              <button type="button" class="slot" data-skill="3" data-tip="skill3"><img class="px-img" src="pixel/gem-chaos.png" alt="混沌飛彈寶石"><span class="key">SPACE</span><span class="cost">22</span></button>
+              <button type="button" class="slot" data-skill="0" data-tip="skill0"><img class="px-img" src="pixel/gem-fire.png" alt="火球術寶石"><span class="key">Q</span><span class="cost">12</span></button>
+              <button type="button" class="slot" data-skill="1" data-tip="skill1"><img class="px-img" src="pixel/gem-bolt.png" alt="閃電箭寶石"><span class="key">W</span><span class="cost">18</span></button>
+              <button type="button" class="slot" data-skill="2" data-tip="skill2"><img class="px-img" src="pixel/gem-frost.png" alt="寒霜新星寶石"><span class="key">E</span><span class="cost">10</span></button>
+              <button type="button" class="slot" data-skill="3" data-tip="skill3"><img class="px-img" src="pixel/gem-chaos.png" alt="混沌飛彈寶石"><span class="key">R</span><span class="cost">22</span></button>
             </div>
             <div class="xpbar" id="xpBar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="xp-lab">EXP <span id="xpPct">12%</span> · 每格 5%</div>
@@ -659,15 +658,14 @@
               <img class="px-img" src="pixel/flask-mana.png" alt="魔力藥水瓶（像素圖）">
             </button>
             <div class="segs mana" id="manaSegs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="flask-lab">魔力藥水 <span class="mini-kbd">E</span></div>
+            <div class="flask-lab">魔力藥水 <span class="mini-kbd">2</span></div>
           </div>
           <div class="orb-wrap" id="orbMp">
             <div class="orb-holder"><canvas class="px-orb" id="cvMp" width="56" height="56" aria-label="魔力球"></canvas><div class="val" id="valMp">100</div></div>
             <div class="orb-lab"><strong>MP</strong> 魔力 · 右下球</div>
-            <div class="spirit-lab">SPIRIT 金弧</div>
           </div>
         </div>
-        <p class="hint" style="text-align:center;margin-top:18px;margin-bottom:0">版面比照 PoE2：左生命球、右魔力球＋金色 Spirit 弧、藥水在球旁、技能列靠右下、底部經驗條。圖標皆為本站手寫像素圖譜（<code>tools/make_pixel_art.py</code>），非遊戲資產。</p>
+        <p class="hint" style="text-align:center;margin-top:18px;margin-bottom:0">版面比照 PoE2：左生命球、右魔力球、藥水在球旁（快捷鍵 1/2）、技能列靠右下（Q/W/E/R）、底部經驗條。圖標皆為本站手寫像素圖譜（<code>tools/make_pixel_art.py</code>），非遊戲資產。</p>
       </div>
       <div class="sim-panel rv wide">
         <h3>控制面板</h3>
@@ -1333,7 +1331,7 @@
   /* ---------- Pixel orbs (canvas liquid + generated glass sprite) ---------- */
   var glassImg = new Image(); glassImg.src = "pixel/orb-glass.png";
   var PAL_HP = ["#ff9a84", "#e0493a", "#b03327", "#7e2119"], PAL_MP = ["#a8d0ff", "#5b8fd4", "#3565ab", "#1d3a63"];
-  function drawOrb(cv, frac, pal, t, spirit) {
+  function drawOrb(cv, frac, pal, t) {
     if (!cv) return;
     var ctx = cv.getContext("2d"), S = cv.width, c = (S - 1) / 2, R = S / 2 - 1;
     ctx.clearRect(0, 0, S, S);
@@ -1347,19 +1345,6 @@
         if (y < top + 1.6) ctx.fillStyle = pal[0];
         else { var d = (y - top) / Math.max(1, S - surf); ctx.fillStyle = pal[1 + Math.min(2, Math.floor(d * 2.4))]; }
         ctx.fillRect(x, y, 1, 1);
-      }
-    }
-    if (spirit > 0) { // gold Spirit arc along the top rim (PoE2 mana globe)
-      var a0 = -168, a1 = a0 + spirit * 150;
-      for (var sy = 0; sy < S; sy++) for (var sx = 0; sx < S; sx++) {
-        var sdx = sx - c, sdy = sy - c, sd = Math.sqrt(sdx * sdx + sdy * sdy);
-        if (sd < R - 3.4 || sd > R - 1.3) continue;
-        var ang = Math.atan2(sdy, sdx) * 180 / Math.PI;
-        if (ang > -180 && ang < -90) ang += 360; // range measured from top (-90)
-        var rel = ang + 90; // 0 at top, clockwise positive-ish
-        if (rel < 0) rel += 360;
-        if (rel <= spirit * 150) { ctx.fillStyle = (sx + sy) % 2 ? "#e8c987" : "#b97f1e"; ctx.fillRect(sx, sy, 1, 1); }
-        void a0; void a1;
       }
     }
     for (var i = 0; i < 7; i++) { // rising bubbles
@@ -1384,14 +1369,14 @@
     requestAnimationFrame(orbLoop);
     if (RM || document.hidden || ts - lastOrbDraw < 40) return;
     lastOrbDraw = ts;
-    if (simVis) { drawOrb(cvHpEl, hp / 100, PAL_HP, ts, 0); drawOrb(cvMpEl, mp / 100, PAL_MP, ts, 0.62); }
+    if (simVis) { drawOrb(cvHpEl, hp / 100, PAL_HP, ts); drawOrb(cvMpEl, mp / 100, PAL_MP, ts); }
     if (heroVis && cvHeroEl) {
       var f = 0.55 + 0.22 * Math.sin(ts / 2400);
-      drawOrb(cvHeroEl, f, PAL_HP, ts, 0);
+      drawOrb(cvHeroEl, f, PAL_HP, ts);
       if (heroHpTxt) heroHpTxt.textContent = Math.round(f * 100) + "%";
     }
   }
-  if (RM) { drawOrb(cvHpEl, 1, PAL_HP, 0, 0); drawOrb(cvMpEl, 1, PAL_MP, 0, 0.62); if (cvHeroEl) drawOrb(cvHeroEl, 0.66, PAL_HP, 0, 0); }
+  if (RM) { drawOrb(cvHpEl, 1, PAL_HP, 0); drawOrb(cvMpEl, 1, PAL_MP, 0); if (cvHeroEl) drawOrb(cvHeroEl, 0.66, PAL_HP, 0); }
   else requestAnimationFrame(orbLoop);
 
   /* ---------- Skill bar casting ---------- */
