@@ -1178,7 +1178,12 @@
       thumbBtns.forEach(function (b, j) { b.classList.toggle("sel", j === idx); });
       gImg.classList.remove("fade");
       var sel = thumbBtns[idx];
-      if (sel) sel.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest", inline: "center" });
+      // 只捲縮圖列本身，絕不用 scrollIntoView（那會劫持頁面垂直捲動，把正在閱讀的使用者拉走）
+      if (sel) {
+        var sr = sel.getBoundingClientRect(), wr = thumbsWrap.getBoundingClientRect();
+        var target = Math.max(0, thumbsWrap.scrollLeft + (sr.left - wr.left) - (wr.width - sr.width) / 2);
+        thumbsWrap.scrollTo({ left: target, behavior: RM ? "auto" : "smooth" });
+      }
     }, RM ? 0 : 180);
     restartProg();
   }
@@ -1186,11 +1191,18 @@
     gProg.classList.remove("run"); void gProg.offsetWidth;
     if (!RM && !autoPaused) gProg.classList.add("run");
   }
-  var autoPaused = false;
+  var autoPaused = false, galleryVisible = false;
+  // 藝廊不在畫面內（使用者已捲到別段）時自動輪播不推進，回到畫面內才繼續
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { galleryVisible = es[0].isIntersecting; restartProg(); }, { threshold: 0.25 }).observe(gMain);
+  } else { galleryVisible = true; }
   function startAuto() {
     stopAuto();
     if (RM) return;
-    autoTimer = setInterval(function () { go(idx + 1); }, 5000);
+    autoTimer = setInterval(function () {
+      if (!galleryVisible || document.hidden) { restartProg(); return; }
+      go(idx + 1);
+    }, 5000);
   }
   function stopAuto() { if (autoTimer) clearInterval(autoTimer); autoTimer = null; }
   function manualNav() {
@@ -1213,9 +1225,9 @@
   function openLb() {
     lbImg.src = SHOTS[idx][0]; lbImg.alt = SHOTS[idx][1]; lbCap.textContent = SHOTS[idx][1];
     lb.classList.add("open"); document.body.style.overflow = "hidden";
-    document.getElementById("lbClose").focus();
+    document.getElementById("lbClose").focus({ preventScroll: true });
   }
-  function closeLb() { lb.classList.remove("open"); document.body.style.overflow = ""; gMain.focus(); }
+  function closeLb() { lb.classList.remove("open"); document.body.style.overflow = ""; gMain.focus({ preventScroll: true }); }
   function lbGo(d) {
     idx = (idx + d + SHOTS.length) % SHOTS.length;
     lbImg.src = SHOTS[idx][0]; lbImg.alt = SHOTS[idx][1]; lbCap.textContent = SHOTS[idx][1];
