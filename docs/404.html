@@ -45,9 +45,22 @@
   <div class="box">
     <h1>404</h1>
     <div class="rule"></div>
-    <p>頁面未找到 · Page Not Found</p>
-    <p style="margin-top:10px">這個傳送點不存在，5 秒後自動返回首頁…</p>
-    <a class="btn" href="https://sid-1996.github.io/PathofExile-Sid-GameTools_HealthMonitor/">← 返回首頁</a>
+    <p id="notFound">頁面未找到 · Page Not Found</p>
+    <p id="notFoundSub" style="margin-top:10px">這個傳送點不存在，5 秒後自動返回首頁…</p>
+    <a class="btn" id="backHome" href="https://sid-1996.github.io/PathofExile-Sid-GameTools_HealthMonitor/">← 返回首頁</a>
+    <script>
+      try {
+        var saved = localStorage.getItem("gtm-lang");
+        var isEn = saved === "en" || (!saved && (navigator.language || "").toLowerCase().indexOf("en") === 0);
+        if (isEn) {
+          document.documentElement.lang = "en";
+          document.title = "404 — Page Not Found";
+          document.getElementById("notFound").textContent = "Page Not Found";
+          document.getElementById("notFoundSub").textContent = "This waypoint doesn't exist — returning home in 5 seconds…";
+          document.getElementById("backHome").textContent = "← Back to Home";
+        }
+      } catch (e) {}
+    </script>
     <div class="bar"><i></i></div>
   </div>
 </body>

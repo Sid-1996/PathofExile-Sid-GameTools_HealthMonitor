@@ -140,6 +140,14 @@
     nav a.active { color: #14100a; background: linear-gradient(135deg, var(--gold), var(--gold-bright)); border-color: var(--gold); font-weight: 600; }
     nav a.nav-cta { color: var(--gold-bright); border-color: var(--gold-dim); }
     nav a.nav-cta:hover { background: rgba(200,170,110,.14); }
+    .lang-btn {
+      margin-left: 8px; padding: 7px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      font-family: inherit; font-size: .88rem; font-weight: 700; color: #14100a;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold)); border: 1px solid var(--gold-bright);
+      transition: .25s;
+    }
+    .lang-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(200,170,110,.4); }
+    html[lang="en"] h2 .en, html[lang="en"] .card h3 span, html[lang="en"] .en-note, html[lang="en"] .hero .subtitle.en { display: none !important; }
 
     /* ===== Hero ===== */
     .hero {
@@ -622,6 +630,7 @@
     <a href="#community">社群</a>
     <a href="#disclaimer">免責</a>
     <a class="nav-cta" href="#download">⬇️ 下載</a>
+    <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language / 切換語言">EN</button>
   </div>
 </nav>
 
@@ -641,7 +650,7 @@
       <strong>Path of Exile</strong> 自動化研究工具，提供即時血量/魔力監控、技能連段、背包自動化清包取物、
       自動連點及技能計時器等功能。所有操作均為外部圖像辨識，不修改遊戲檔案、不注入程式碼、不讀取遊戲記憶體。
     </p>
-    <p class="lead rv">
+    <p class="lead rv en-note">
       Built with <strong>Python</strong> + <strong>OpenCV</strong> + <strong>PySide6 / qfluentwidgets</strong>.
       This is an external automation research toolkit for Path of Exile.
       It uses image recognition and input simulation — no code injection, no memory reading.
@@ -704,7 +713,7 @@
             <div class="orb-lab"><strong>MP</strong> 魔力 · 右下球</div>
           </div>
         </div>
-        <p class="hint" style="text-align:center;margin-top:18px;margin-bottom:0">版面比照 PoE2：左生命球、右魔力球、藥水在球旁（快捷鍵 1/2）、技能列靠右下（Q/W/E/R）、底部經驗條。圖標皆為本站手寫像素圖譜（<code>tools/make_pixel_art.py</code>），非遊戲資產。</p>
+        <p class="hint" data-i18n-block="hudHint" style="text-align:center;margin-top:18px;margin-bottom:0">版面比照 PoE2：左生命球、右魔力球、藥水在球旁（快捷鍵 1/2）、技能列靠右下（Q/W/E/R）、底部經驗條。圖標皆為本站手寫像素圖譜（<code>tools/make_pixel_art.py</code>），非遊戲資產。</p>
       </div>
       <div class="sim-panel rv wide">
         <h3>控制面板</h3>
@@ -920,7 +929,7 @@
     <div class="download-box rv">
       <div class="disclaimer" style="margin-bottom:20px;text-align:left">
         ⚠️ <strong>舊版升級注意</strong> — 若你目前使用 <code>v1.2.1</code>（含更早）版本，請先手動下載 <code>Sid.GameToolsHealthMonitor-win-Setup.exe</code> 並重新安裝一次：舊版更新機制與新版程式封裝方式不相容，無法直接完成升級。原有設定會保留（<span class="copyable" data-copy="%LOCALAPPDATA%\GameTools_HealthMonitor" title="點擊複製路徑">%LOCALAPPDATA%\GameTools_HealthMonitor</span>），完成這次重新安裝後即可使用新版自動更新。<br>
-        <span style="color:#8b949e">On v1.2.1 or earlier? The old updater is incompatible with the new packaging and cannot complete the upgrade — download <code>Setup.exe</code> from Releases and reinstall once. Settings are preserved, and in-app updates work from then on. New users can ignore this note.</span>
+        <span class="en-note" style="color:#8b949e">On v1.2.1 or earlier? The old updater is incompatible with the new packaging and cannot complete the upgrade — download <code>Setup.exe</code> from Releases and reinstall once. Settings are preserved, and in-app updates work from then on. New users can ignore this note.</span>
       </div>
       <p style="margin-bottom:16px;color:var(--text-muted)">
         最新版本 <strong id="latest-release"><a href="https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases">請見 Releases</a></strong> — 一般用戶請下載 <code>Setup.exe</code> 安裝（含自動更新，推薦）
@@ -1000,7 +1009,7 @@
 <section id="sponsor">
   <div class="container">
     <h2 class="rv">☕ 贊助 <span class="en">Support</span></h2>
-    <p style="text-align:center;color:var(--text-muted);margin-bottom:24px" class="rv">
+    <p style="text-align:center;color:var(--text-muted);margin-bottom:24px" class="rv" data-i18n-block="sponsor">
       如果我的工具對你有幫助，歡迎用你喜歡的方式支持我。<br>
       If my tools help you, feel free to support me in your own way.
     </p>
@@ -1019,10 +1028,10 @@
     <h2 class="rv">⚠️ 免責聲明 <span class="en">Disclaimer</span></h2>
     <div class="disclaimer rv">
       <p><strong>本軟體僅供教育研究與自動化學習使用。</strong></p>
-      <p style="margin-top:8px">This software is provided for educational research, automation study, and image recognition experimentation.</p>
+      <p class="en-note" style="margin-top:8px">This software is provided for educational research, automation study, and image recognition experimentation.</p>
       <p style="margin-top:8px">本工具不會修改遊戲檔案、不會注入程式碼、不會讀取遊戲記憶體。</p>
       <p style="margin-top:8px">使用本工具可能違反 Grinding Gear Games 的服務條款，請自行承擔使用風險。</p>
-      <p style="margin-top:8px">Use at your own risk. This software does NOT modify game files, inject code, or access game memory.</p>
+      <p class="en-note" style="margin-top:8px">Use at your own risk. This software does NOT modify game files, inject code, or access game memory.</p>
       <p style="margin-top:12px;font-size:0.8rem">License: <a href="https://www.gnu.org/licenses/agpl-3.0" target="_blank" rel="noopener">AGPL-3.0</a></p>
     </div>
   </div>
@@ -1070,6 +1079,221 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
   }
+
+  /* ---------- i18n: ZH/EN toggle (detected, remembered) ---------- */
+  var LANG = "zh";
+  try {
+    var savedLang = localStorage.getItem("gtm-lang");
+    if (savedLang === "en" || savedLang === "zh") LANG = savedLang;
+    else if ((navigator.language || "").toLowerCase().indexOf("en") === 0) LANG = "en";
+  } catch (e) { if ((navigator.language || "").toLowerCase().indexOf("en") === 0) LANG = "en"; }
+  function L(zh, en) { return LANG === "en" ? en : zh; }
+  var TEXT_MAP = {
+    "Path of Exile — 以影像辨識與輸入模擬為核心的 Windows 自動化研究工具": "Path of Exile — a Windows automation research tool built on image recognition and input simulation",
+    "⬇️ 下載 Setup.exe": "⬇️ Download Setup.exe",
+    "🩸 試玩血量模擬": "🩸 Try the HP simulator",
+    "🖼️ 看介面截圖": "🖼️ View screenshots",
+    "血量監控中 · LIVE": "Health monitor · LIVE",
+    "關於": "About", "互動模擬": "Live Demo", "示範 Demo": "Demo Video", "截圖": "Screenshots",
+    "功能": "Features", "熱鍵": "Hotkeys", "技術": "Tech", "資料": "Data", "社群": "Community", "免責": "Disclaimer",
+    "⬇️ 下載": "⬇️ Download",
+    "📖 關於": "📖 About",
+    "本專案是以": "This project is a ",
+    "影像辨識 (OpenCV)": " image-recognition (OpenCV) ",
+    "輸入模擬": " input-simulation ",
+    "為核心技術的": " -based ",
+    "自動化研究工具，提供即時血量/魔力監控、技能連段、背包自動化清包取物、": " automation research tool with real-time HP/MP monitoring, skill combos, automated inventory cleanup,",
+    "自動連點及技能計時器等功能。所有操作均為外部圖像辨識，不修改遊戲檔案、不注入程式碼、不讀取遊戲記憶體。": "auto-clicker and skill timers. Everything is external image recognition — no game files modified, no code injection, no memory reading.",
+    "自動化研究工具，提供即時血量/魔力監控、技能連段、背包自動化清包取物、 自動連點及技能計時器等功能。所有操作均為外部圖像辨識，不修改遊戲檔案、不注入程式碼、不讀取遊戲記憶體。": " automation research tool with real-time HP/MP monitoring, skill combos, automated inventory cleanup, auto-clicker and skill timers. Everything is external image recognition — no game files modified, no code injection, no memory reading.",
+    "與": " and ",
+    "Screenshots — 點圖放大": "Screenshots — click to enlarge",
+    "Hotkeys — 點任意列試玩": "Hotkeys — click a row to try",
+    "Data & Uninstall — 路徑點了就複製": "Data & Uninstall — click a path to copy",
+    "。 用 ← → 鍵或縮圖切換，點主圖開啟燈箱。": ". Use ← → keys or thumbnails to switch; click the main image to open the lightbox.",
+    "🩸 血量監控模擬": "🩸 HP Monitor Simulator",
+    "這就是工具的核心玩法：持續讀取血球百分比，低於你設定的閾值就自動補血。拉看看閾值滑桿、按「巡航」讓它自己打一輪怪 —— 觸發時球體會亮紅警告。": "This is the tool's core loop: read the HP/Mana orbs and auto-drink a flask below your thresholds. Drag the sliders, press Cruise and watch it fight — the orb flashes red when a threshold triggers.",
+    "戰鬥舞台 — 點怪普通攻擊 · 技能會打中它 · 它會撲上來咬你": "Battle stage — click the monster to attack · skills hit it · it lunges at you",
+    "腐屍蠻獸": "Rotting Brute",
+    "生命 · 左下球": " Life · bottom-left",
+    "生命藥水": "Life Flask",
+    "· 每格 5%": "· 5% per segment",
+    "魔力藥水": "Mana Flask",
+    "魔力 · 右下球": " Mana · bottom-right",
+    "控制面板": "Control Panel",
+    "比照工具的雙資源監控：HP 與 MP 各看各的百分比，各自低於閾值就自動喝對應藥水（各扣 10 蓄量，巡航施放技能會耗魔）。": "Mirrors the tool's dual-resource monitoring: HP and MP are watched separately, and each auto-drinks its own flask below its threshold (10 charges per use; Cruise casts skills and spends mana).",
+    "👹 讓怪撲咬 −18": "👹 Monster bite −18",
+    "🧪 喝生命藥水 +30": "🧪 Drink Life Flask +30",
+    "🚶 自動巡航：關": "🚶 Auto-cruise: OFF",
+    "自動喝水（雙資源監控，工具的 F10 開關語意）": "Auto-flask (dual-resource monitoring, like the tool's F10 toggle)",
+    "啟用 — HP/MP 低於各自閾值自動喝對應藥水": "Enabled — auto-drink the matching flask below each threshold",
+    "🩸 生命自動喝水閾值（低於觸發生命藥水）": "🩸 Life auto-flask threshold (triggers Life Flask)",
+    "🔵 魔力自動喝水閾值（低於觸發魔力藥水）": "🔵 Mana auto-flask threshold (triggers Mana Flask)",
+    "裂空之刃": "Riftblade", "混沌石": "Chaos Orb", "神聖石": "Divine Orb", "智慧卷軸": "Scroll of Wisdom",
+    "📹 示範影片": "📹 Demo Video",
+    "完整示範影片請點下方按鈕外跳觀看（部分平台阻擋站內嵌播，影片本身不受影響）。": "Watch the full demo on the external platforms below (some platforms block embeds; the videos themselves are unaffected).",
+    "▶️ 在 Dailymotion 觀看": "▶️ Watch on Dailymotion",
+    "▶️ 在 Facebook Reel 觀看": "▶️ Watch on Facebook Reel",
+    "Facebook Reel 可能需要登入帳號才可觀看。": "The Facebook Reel may require a Facebook login.",
+    "🖼️ 介面截圖": "🖼️ Screenshots",
+    "工具主介面（繁體中文版）· English / 简体中文版本請見": "Tool UI (Traditional Chinese) · English / Simplified Chinese:",
+    "用 ← → 鍵或縮圖切換，點主圖開啟燈箱。": "Use ← → keys or thumbnails to switch; click the main image to open the lightbox.",
+    "健康監控 Health Monitor": "Health Monitor",
+    "✨ 功能總覽": "✨ Features",
+    "血量 / 魔力監控": "Health / Mana Monitor",
+    "即時百分比判定、多閾值觸發、冷卻保護。支援低血警告與自動回復觸發。": "Real-time percentage checks, multi-threshold triggers and cooldown protection. Low-HP warnings and auto-flask triggers.",
+    "技能連段": "Skill Combo",
+    "自訂技能序列、自訂延遲、多組配置。毫秒級精確執行。": "Custom skill sequences, custom delays, multiple profiles. Millisecond-precise execution.",
+    "背包自動化": "Inventory Automation",
+    "一鍵清倉整理、固定點取物、UI 顏色辨識、左/右鍵點擊模式切換。": "One-key stash cleanup, fixed-point pickup, UI colour detection, left/right-click modes.",
+    "自動連點": "Auto Clicker",
+    "Ctrl + Left Click 切換開關，背景穩定運行。": "Ctrl + Left Click toggles it on/off; runs stably in the background.",
+    "技能計時器": "Skill Timer",
+    "自訂技能槽位、毫秒級精度間隔、支援單鍵與組合鍵。": "Custom skill slots, millisecond-accurate intervals, single keys and chords supported.",
+    "背包預覽": "Inventory Preview",
+    "即時遊戲畫面截圖預覽，支援排除標記（藍色疊加層），一鍵切換。": "Live game-screen preview with exclusion markers (blue overlay), one-key toggle.",
+    "多語言支援": "Multi-language UI",
+    "內建繁體中文、简体中文、English 三種介面，首次啟動依 Windows 系統語系自動選擇。": "Traditional Chinese, Simplified Chinese and English built in; auto-selected from your Windows language on first launch.",
+    "前景才操作": "Foreground-only Input",
+    "遊戲不在前景時仍會背景截圖分析（WGC），但不會送出按鍵；視窗最小化時暫停並提示，還原後自動恢復。": "When the game isn't in the foreground it still analyses screenshots in the background (WGC) but never sends keystrokes; minimised windows pause with a notice and resume automatically.",
+    "即時語言切換": "Live Language Switching",
+    "繁體中文 / 简体中文 / English 即時切換，無需重啟工具，介面文字同步更新。": "Switch Traditional Chinese / Simplified Chinese / English instantly — no restart, the whole UI updates.",
+    "深色 / 淺色主題": "Dark / Light Themes",
+    "內建深色與淺色兩套主題，於工具設置切換後重新啟動即完整套用（含對話框），選擇會保存。": "Dark and light themes included; switch in Settings and relaunch to apply everywhere (dialogs too). Your choice is saved.",
+    "設定備份與還原": "Config Backup & Restore",
+    "設定內容變更並成功儲存時，程式會保留上一份有效設定作為": "Whenever settings change and save successfully, the previous valid config is kept as ",
+    "；正式設定檔損壞或遺失時自動還原並提示。": "; if the main config is corrupt or missing it's restored automatically with a notice.",
+    "診斷日誌": "Diagnostic Logs",
+    "啟動與執行期事件寫入": "Startup and runtime events go to",
+    "，未預期錯誤另存": "; unexpected errors are saved separately to",
+    "，回報問題時可直接附上。": " — attach them when reporting an issue.",
+    "操作視覺回饋": "Visual Feedback",
+    "F9 暫停 / F10 監控切換時在遊戲視窗顯示即時提示，操作狀態一目瞭然。": "F9 pause / F10 monitor toggle shows an on-screen notice in the game window, so state is always clear.",
+    "⌨️ 熱鍵一覽": "⌨️ Hotkeys",
+    "在遊戲裡這些就是你的快捷鍵。在這裡點列或按鍵帽，模擬一下觸發效果（不會真的動你的滑鼠XD）。": "These are your in-game shortcuts. Click a row or keycap here to simulate the trigger (your real mouse stays put).",
+    "功能 (中文)": "Function",
+    "一鍵清包": "Clear Inventory", "回藏身處": "Return to Hideout", "一鍵取物": "Pickup Sequence",
+    "暫停 / 繼續": "Pause / Resume", "血量監控開關": "Health Monitor Toggle", "退出程式": "Exit",
+    "🧠 技術使用": "🧠 Tech Stack",
+    "主程式語言（Python 3.13），事件驅動架構": "Main language (Python 3.13), event-driven architecture",
+    "影像辨識與顏色分析（血量/魔力、背包格判定）": "Image recognition and colour analysis (HP/MP, inventory-cell detection)",
+    "桌面 GUI（Fluent 風格，深色 / 淺色主題）": "Desktop GUI (Fluent style, dark / light themes)",
+    "視窗背景截圖：被遮擋或失焦仍可擷取；不可用時降級 mss（僅前景正確）": "Window background capture: works occluded or unfocused; falls back to mss (foreground only)",
+    "安裝與自動更新（差異下載、重啟套用）": "Install & auto-update (delta downloads, restart to apply)",
+    "打包為資料夾式程式（exe +": "Packaged folder-style (exe +",
+    "，非單一 EXE）": ", not a single EXE)",
+    "自動連點腳本引擎（": "Auto-clicker script engine (",
+    "旁置元件）": " sidecar component)",
+    "全域熱鍵監聽與視窗焦點 / 按鍵控制": "Global hotkey listening plus window-focus / key control",
+    "📦 下載": "📦 Download",
+    "舊版升級注意": "Upgrading from an old version",
+    "— 若你目前使用": " — if you are on",
+    "（含更早）版本，請先手動下載": " (or earlier), first download ",
+    "並重新安裝一次：舊版更新機制與新版程式封裝方式不相容，無法直接完成升級。原有設定會保留（": " and reinstall manually once: the old updater is incompatible with the new packaging and cannot upgrade in place. Your settings are preserved (",
+    "），完成這次重新安裝後即可使用新版自動更新。": "); after this one reinstall, in-app updates work from then on.",
+    "最新版本": "Latest version",
+    "請見 Releases": "see Releases",
+    "— 一般用戶請下載": " — most users should download",
+    "安裝（含自動更新，推薦）": "install (auto-update included, recommended)",
+    "Windows 10 / 11 適用 · 安裝後執行工具，免解壓 · 需要可攜版可於 Releases 下載 ZIP · 版本號由 GitHub Releases 即時取得": "Windows 10/11 · just run the tool after installing, no extraction · portable ZIP also on Releases · version fetched live from GitHub Releases",
+    "⚠️ 使用前請將 Path of Exile 設為「視窗全螢幕」或「視窗模式」，工具才能正確背景截圖與顯示提示浮層。": "⚠️ Set Path of Exile to Windowed Fullscreen or Windowed mode first, so background capture and overlay notices work correctly.",
+    "⬇️ 下載 Setup.exe（最新版）": "⬇️ Download Setup.exe (latest)",
+    "🔗 GitHub 原始碼": "🔗 GitHub Source",
+    "📋 版本歷史": "📋 Release History",
+    "🗂️ 資料與移除": "🗂️ Data & Uninstall",
+    "設定在哪 / Where is config?": "Where is the config?",
+    "工具內": "In the tool,",
+    "工具設置 > 資料與重設": "Settings > Data & Reset",
+    "可一鍵開啟資料夾 / 複製路徑。": "can open the folder / copy the path in one click.",
+    "自動備份與還原 / Backup": "Automatic backup & restore",
+    "設定內容變更並成功儲存時，程式會把上一份有效設定保留為": "When settings change and save, the previous valid config is kept as ",
+    "。正式設定檔損壞或不存在時，程式自動改用備份並以此修復正式檔（會提示）；兩者都讀不到時才改用預設值，損壞檔保留供診斷。": ". If the main config is corrupt or missing it's auto-repaired from the backup (with a notice); only if both fail are defaults used, and the corrupt file is kept for diagnosis.",
+    "如何重設 / Reset": "How to reset",
+    "工具設置 > 資料與重設 > 重設為預設": "Settings > Data & Reset > Reset to defaults",
+    "會刪除設定檔與備份並恢復預設，截圖預設保留；勾選「同時刪除截圖」才清": "deletes the config and backup and restores defaults; screenshots are kept unless you also tick \"also delete screenshots\" to clear",
+    "只刪設定檔不等於重設": "Deleting only the config file is NOT a reset",
+    "——程式可能直接從備份還原回來。": " — the tool may simply restore it from the backup.",
+    "診斷日誌 / Logs": "Diagnostic logs",
+    "（啟動與執行期事件）、": " (startup & runtime events),",
+    "（未預期錯誤的完整 traceback）預設與設定檔同資料夾；該位置不可寫入時，程式會改用 exe 同層或 TEMP。回報 Issue 時可一併附上。": " (full tracebacks for unexpected errors) live next to the config by default; if that folder isn't writable the tool falls back to the exe folder or TEMP. Attach them when reporting an issue.",
+    "如何移除 / Uninstall": "How to uninstall",
+    "Setup.exe 安裝：": "Setup.exe install:",
+    "Windows 設定 > 應用程式 > 已安裝應用程式 > Sid.GameToolsHealthMonitor > 解除安裝": "Windows Settings > Apps > Installed apps > Sid.GameToolsHealthMonitor > Uninstall",
+    "如需清設定再手動刪": "To also clear settings, manually delete",
+    "ZIP 可攜（舊版）：": "Portable ZIP (old versions):",
+    "刪解壓目錄 + 上述資料夾。": "delete the extracted folder + the data folder above.",
+    "🤝 社群": "🤝 Community",
+    "📘 Facebook 粉絲專頁": "📘 Facebook Page",
+    "最新消息與更新公告": "Latest news and update announcements",
+    "問題回報與功能建議": "Bug reports and feature requests",
+    "⭐ 支持專案": "⭐ Support the project",
+    "點擊 Star 支持開發者": "Star the repo to support development",
+    "☕ 贊助": "☕ Support",
+    "⚡ 愛發電": "⚡ Afdian",
+    "⚠️ 免責聲明": "⚠️ Disclaimer",
+    "本軟體僅供教育研究與自動化學習使用。": "This software is for education & automation research only.",
+    "本工具不會修改遊戲檔案、不會注入程式碼、不會讀取遊戲記憶體。": "This tool does not modify game files, inject code, or read game memory.",
+    "使用本工具可能違反 Grinding Gear Games 的服務條款，請自行承擔使用風險。": "Using this tool may violate Grinding Gear Games' Terms of Service — use at your own risk.",
+    "Built with ❤️ by Sid-1996 · 未經授權禁止商業使用": "Built with ❤️ by Sid-1996 · No commercial use without permission"
+  };
+  var BLOCK_MAP_EN = {
+    hudHint: "Layout follows PoE2: Life orb bottom-left, Mana orb bottom-right, flasks beside the orbs (hotkeys 1/2), skill bar bottom-right (Q/W/E/R), segmented XP bar along the bottom. All icons are original hand-made pixel sprites (<code>tools/make_pixel_art.py</code>), not game assets.",
+    sponsor: "If my tools help you, feel free to support me in your own way."
+  };
+  var HOTKEY_MSG_EN = {
+    "🎒 一鍵清包：背包自動整理中…": "🎒 Clear inventory: organising…",
+    "🏠 回藏身處：/hideout 已送出": "🏠 Returning to hideout: /hideout sent",
+    "✋ 一鍵取物：依序取物中…": "✋ Pickup sequence running…",
+    "⏸️ 已暫停 / 繼續監控": "⏸️ Monitoring paused / resumed",
+    "🩸 血量監控開關已切換": "🩸 Health monitor toggled",
+    "👋 退出程式（在真的工具裡才會關閉喔）": "👋 Exit (only in the real tool!)",
+    "🖱️ 自動連點已切換（Ctrl + 左鍵）": "🖱️ Auto-click toggled (Ctrl + Left Click)"
+  };
+  var ORIG_TITLE = document.title;
+  var metaDescEl = document.querySelector('meta[name="description"]');
+  var ORIG_DESC = metaDescEl ? metaDescEl.getAttribute("content") : "";
+  var EN_DESC = "PoE Windows automation tool built on image recognition and input simulation: HP/mana monitoring, skill combos, inventory automation, auto-clicker, skill timer, themes and diagnostic logs. Python + OpenCV + PySide6.";
+  var textNodes = [];
+  (function () {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var n;
+    while ((n = walker.nextNode())) {
+      var parent = n.parentElement;
+      if (!parent || parent.tagName === "SCRIPT" || parent.tagName === "STYLE") continue;
+      var key = n.nodeValue.trim().replace(/\s+/g, " ");
+      if (key) textNodes.push({ node: n, orig: n.nodeValue, key: key });
+    }
+  })();
+  var blockNodes = [];
+  document.querySelectorAll("[data-i18n-block]").forEach(function (el) {
+    blockNodes.push({ el: el, key: el.dataset.i18nBlock, orig: el.innerHTML });
+  });
+  function setLang(lang) {
+    LANG = lang;
+    document.documentElement.lang = lang === "en" ? "en" : "zh-TW";
+    try { localStorage.setItem("gtm-lang", lang); } catch (e) {}
+    document.title = lang === "en" ? "Path of Exile Sid Helper — GameTools Health Monitor" : ORIG_TITLE;
+    if (metaDescEl) metaDescEl.setAttribute("content", lang === "en" ? EN_DESC : ORIG_DESC);
+    textNodes.forEach(function (rec) {
+      rec.node.nodeValue = lang === "en" && TEXT_MAP[rec.key] ? TEXT_MAP[rec.key] : rec.orig;
+    });
+    blockNodes.forEach(function (rec) {
+      rec.el.innerHTML = lang === "en" && BLOCK_MAP_EN[rec.key] ? BLOCK_MAP_EN[rec.key] : rec.orig;
+    });
+    var tg = document.getElementById("langToggle");
+    if (tg) tg.textContent = lang === "en" ? "中文" : "EN";
+    var lg = typeof logEl !== "undefined" ? logEl : null;
+    if (lg && lg.children.length && typeof simLog === "function") {
+      lg.innerHTML = "";
+      simLog(L("🎯 監控迴圈就緒 — 按「自動巡航」或被打到低於 <b>", "🎯 Monitor ready — press Cruise or drop below <b>") + thr + L("%</b> 看自動回復", "%</b> to see auto-flasks"));
+    }
+    var capEl = document.getElementById("gCap");
+    if (capEl && typeof idx !== "undefined" && typeof CAPTIONS_EN !== "undefined" && CAPTIONS_EN[idx]) {
+      capEl.textContent = lang === "en" ? CAPTIONS_EN[idx] : SHOTS[idx][1];
+    }
+  }
+  var langToggleEl = document.getElementById("langToggle");
+  if (langToggleEl) langToggleEl.addEventListener("click", function () { setLang(LANG === "en" ? "zh" : "en"); });
+  setLang(LANG);
 
   /* ---------- GitHub live data: version / stars / forks ---------- */
   function countUp(el, target) {
@@ -1197,7 +1421,7 @@
   document.querySelectorAll(".copyable").forEach(function (el) {
     el.addEventListener("click", function () {
       var text = el.dataset.copy || el.textContent.trim();
-      function done() { toast("📋 已複製路徑：" + text); }
+      function done() { toast(L("📋 已複製路徑：", "📋 Copied path: ") + text); }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
       } else { fallbackCopy(text); done(); }
@@ -1216,7 +1440,7 @@
     function fire() {
       document.querySelectorAll("#hkTable tbody tr.hit").forEach(function (r) { r.classList.remove("hit"); });
       row.classList.add("hit");
-      toast(row.dataset.msg || "已觸發");
+      toast(LANG === "en" && HOTKEY_MSG_EN[row.dataset.msg] ? HOTKEY_MSG_EN[row.dataset.msg] : (row.dataset.msg || L("已觸發", "Triggered")));
       setTimeout(function () { row.classList.remove("hit"); }, 1400);
     }
     row.addEventListener("click", fire);
@@ -1267,15 +1491,15 @@
       if (autoPotion && lifeCharges >= 10) {
         lifeCharges -= 10; hp = Math.min(100, hp + 30);
         orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal");
-        simLog("🩸 HP 低於閾值 " + thr + "% — 自動喝<b>生命藥水</b> +30（蓄量剩 " + lifeCharges + "）", "warn");
-        toast("🩸 低血量！自動喝生命藥水 +30");
+        simLog(L("🩸 HP 低於閾值 ", "🩸 HP below threshold ") + thr + L("% — 自動喝<b>生命藥水</b> +30（蓄量剩 ", "% — auto-drank <b>Life Flask</b> +30 (charges left ") + lifeCharges + ")", "warn");
+        toast(L("🩸 低血量！自動喝生命藥水 +30", "🩸 Low HP! Auto Life Flask +30"));
         var crow = document.getElementById("charmRow");
         if (crow) { crow.classList.remove("hit"); void crow.offsetWidth; crow.classList.add("hit"); }
       } else if (autoPotion) {
-        simLog("🧪 HP 低於閾值，但生命藥水蓄量不足（剩 " + lifeCharges + "）", "warn");
-        toast("🧪 生命藥水蓄量不足！");
+        simLog(L("🧪 HP 低於閾值，但生命藥水蓄量不足（剩 ", "🧪 HP below threshold but Life Flask charges are empty (left ") + lifeCharges + ")", "warn");
+        toast(L("🧪 生命藥水蓄量不足！", "🧪 Life Flask charges empty!"));
       } else {
-        simLog("⚠️ HP 低於閾值 " + thr + "% — 自動喝水已關閉，僅警告", "warn");
+        simLog(L("⚠️ HP 低於閾值 ", "⚠️ HP below threshold ") + thr + L("% — 自動喝水已關閉，僅警告", "% — auto-flask is OFF, warning only"), "warn");
       }
       renderSim();
     }
@@ -1283,40 +1507,40 @@
       armedMp = false;
       if (autoPotion && mpCharges >= 10) {
         mpCharges -= 10; mp = Math.min(100, mp + 35);
-        simLog("🔵 MP 低於閾值 " + thrMp + "% — 自動喝<b>魔力藥水</b> +35（蓄量剩 " + mpCharges + "）", "warn");
-        toast("🔵 魔力不足！自動喝魔力藥水 +35");
+        simLog(L("🔵 MP 低於閾值 ", "🔵 MP below threshold ") + thrMp + L("% — 自動喝<b>魔力藥水</b> +35（蓄量剩 ", "% — auto-drank <b>Mana Flask</b> +35 (charges left ") + mpCharges + ")", "warn");
+        toast(L("🔵 魔力不足！自動喝魔力藥水 +35", "🔵 Low mana! Auto Mana Flask +35"));
       } else if (autoPotion) {
-        simLog("🧪 MP 低於閾值，但魔力藥水蓄量不足（剩 " + mpCharges + "）", "warn");
-        toast("🧪 魔力藥水蓄量不足！");
+        simLog(L("🧪 MP 低於閾值，但魔力藥水蓄量不足（剩 ", "🧪 MP below threshold but Mana Flask charges are empty (left ") + mpCharges + ")", "warn");
+        toast(L("🧪 魔力藥水蓄量不足！", "🧪 Mana Flask charges empty!"));
       } else {
-        simLog("⚠️ MP 低於閾值 " + thrMp + "% — 自動喝水已關閉，僅警告", "warn");
+        simLog(L("⚠️ MP 低於閾值 ", "⚠️ MP below threshold ") + thrMp + L("% — 自動喝水已關閉，僅警告", "% — auto-flask is OFF, warning only"), "warn");
       }
       renderSim();
     }
   }
   function damage(n, why) {
     hp = Math.max(0, hp - n); mp = Math.min(100, mp + 2);
-    simLog((why || "💥") + " 受到 <b>" + n + "</b> 點傷害 · HP <b>" + hp + "%</b>");
+    simLog((why || "💥") + L(" 受到 <b>", " took <b>") + n + L("</b> 點傷害 · HP <b>", "</b> damage · HP <b>") + hp + "%</b>");
     renderSim(); checkTrigger();
-    if (hp === 0) { simLog("💀 <b>HP 歸零</b> — 模擬重置", "warn"); setTimeout(function () { hp = 100; mp = 100; armed = true; armedMp = true; renderSim(); simLog("✨ 已復活回滿狀態", "good"); }, 900); }
+    if (hp === 0) { simLog(L("💀 <b>HP 歸零</b> — 模擬重置", "💀 <b>HP hit zero</b> — sim reset"), "warn"); setTimeout(function () { hp = 100; mp = 100; armed = true; armedMp = true; renderSim(); simLog(L("✨ 已復活回滿狀態", "✨ Revived at full HP"), "good"); }, 900); }
   }
   document.getElementById("btnHit").addEventListener("click", function () { monsterAttack(18); });
   function flashHeal() { orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal"); }
   function doHeal() {
     var now = Date.now();
-    if (now < healCdUntil) { toast("🧪 藥水冷卻中…"); return; }
-    if (lifeCharges < 10) { toast("🧪 生命藥水蓄量不足 — 巡航擊殺可回復蓄量"); return; }
+    if (now < healCdUntil) { toast(L("🧪 藥水冷卻中…", "🧪 Potion on cooldown…")); return; }
+    if (lifeCharges < 10) { toast(L("🧪 生命藥水蓄量不足 — 巡航擊殺可回復蓄量", "🧪 Life Flask empty — Cruise kills restore charges")); return; }
     healCdUntil = now + 3000; lifeCharges -= 10;
     hp = Math.min(100, hp + 30);
     flashHeal();
-    simLog("🧪 生命藥水 <b>+30 HP</b> · 消耗 10 蓄量（剩 " + lifeCharges + "）", "good");
+    simLog(L("🧪 生命藥水 <b>+30 HP</b> · 消耗 10 蓄量（剩 ", "🧪 Life Flask <b>+30 HP</b> · 10 charges spent (left ") + lifeCharges + ")", "good");
     renderSim();
     setTimeout(renderSim, 3000);
   }
   function doMana() {
-    if (mpCharges < 10) { toast("🔵 魔力藥水蓄量不足 — 巡航擊殺可回復蓄量"); return; }
+    if (mpCharges < 10) { toast(L("🔵 魔力藥水蓄量不足 — 巡航擊殺可回復蓄量", "🔵 Mana Flask empty — Cruise kills restore charges")); return; }
     mpCharges -= 10; mp = Math.min(100, mp + 35);
-    simLog("🔵 魔力藥水 <b>+35 MP</b> · 消耗 10 蓄量（剩 " + mpCharges + "）", "good");
+    simLog(L("🔵 魔力藥水 <b>+35 MP</b> · 消耗 10 蓄量（剩 ", "🔵 Mana Flask <b>+35 MP</b> · 10 charges spent (left ") + mpCharges + ")", "good");
     renderSim();
   }
   btnHealEl.addEventListener("click", doHeal);
@@ -1337,7 +1561,7 @@
   var autoToggle = document.getElementById("autoPotionToggle");
   if (autoToggle) autoToggle.addEventListener("change", function () {
     autoPotion = autoToggle.checked;
-    simLog(autoPotion ? "✅ 自動喝水已啟用（HP/MP 雙閾值監控）" : "⏸️ 自動喝水已關閉 — 低於閾值僅警告", autoPotion ? "good" : "warn");
+    simLog(autoPotion ? L("✅ 自動喝水已啟用（HP/MP 雙閾值監控）", "✅ Auto-flask ON (dual HP/MP thresholds)") : L("⏸️ 自動喝水已關閉 — 低於閾值僅警告", "⏸️ Auto-flask OFF — below threshold warns only"), autoPotion ? "good" : "warn");
     if (autoPotion) { armed = true; armedMp = true; checkTrigger(); }
   });
   var btnCruise = document.getElementById("btnCruise");
@@ -1345,26 +1569,26 @@
     cruise = !cruise;
     btnCruise.classList.toggle("on", cruise);
     btnCruise.setAttribute("aria-pressed", String(cruise));
-    btnCruise.textContent = cruise ? "🚶 自動巡航：開" : "🚶 自動巡航：關";
+    btnCruise.textContent = cruise ? L("🚶 自動巡航：開", "🚶 Auto-cruise: ON") : L("🚶 自動巡航：關", "🚶 Auto-cruise: OFF");
     if (cruise) {
-      simLog("🚶 自動巡航開始 — 模擬持續受傷", "good");
+      simLog(L("🚶 自動巡航開始 — 模擬持續受傷", "🚶 Auto-cruise started — taking hits"), "good");
       cruiseTimer = setInterval(function () {
         monsterAttack(2 + Math.floor(Math.random() * 5));
         if (Math.random() < 0.4) { // 巡航會施放技能耗魔，魔力藥水自動觸發才看得到
           var ci = Math.floor(Math.random() * 4), cc = SKILL_COSTS[ci];
-          if (mp >= cc) { mp -= cc; simLog("✨ 巡航施放 <b>" + SKILLS[ci].name + "</b> · −" + cc + " MP"); restartAnim(heroEl, "cast"); hurtMonster(SKILL_DMG[ci]); renderSim(); checkTrigger(); }
+          if (mp >= cc) { mp -= cc; simLog(L("✨ 巡航施放 <b>", "✨ Cruise cast <b>") + (LANG === "en" ? SKILLS[ci].en : SKILLS[ci].name) + "</b> · −" + cc + " MP"); restartAnim(heroEl, "cast"); hurtMonster(SKILL_DMG[ci]); renderSim(); checkTrigger(); }
         }
         lifeCharges = Math.min(60, lifeCharges + 3); mpCharges = Math.min(60, mpCharges + 3);
         xp += 0.8 + Math.random() * 0.9;
-        if (xp >= 100) { xp -= 100; simLog("⭐ <b>升級！</b> EXP 歸零重新累積", "good"); toast("⭐ 升級！"); }
+        if (xp >= 100) { xp -= 100; simLog(L("⭐ <b>升級！</b> EXP 歸零重新累積", "⭐ <b>Level up!</b> EXP resets and refills"), "good"); toast(L("⭐ 升級！", "⭐ Level up!")); }
         renderSim();
       }, 650);
     } else {
       clearInterval(cruiseTimer);
-      simLog("⏹️ 自動巡航結束");
+      simLog(L("⏹️ 自動巡航結束", "⏹️ Auto-cruise stopped"));
     }
   });
-  simLog("🎯 監控迴圈就緒 — 按「自動巡航」或被打到低於 <b>35%</b> 看自動回復");
+  simLog(L("🎯 監控迴圈就緒 — 按「自動巡航」或被打到低於 <b>", "🎯 Monitor ready — press Cruise or drop below <b>") + thr + L("%</b> 看自動回復", "%</b> to see auto-flasks"));
   renderSim();
 
   /* ---------- Battle stage: monster attacks you, you hit back ---------- */
@@ -1385,7 +1609,7 @@
   function restartAnim(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
   function renderMonster() { if (monBarEl) monBarEl.style.width = monsterHp + "%"; }
   function hurtMonster(dmg) {
-    if (!monsterAlive) { spawnDmg(monEl, "已死亡", "on-monster"); return; }
+    if (!monsterAlive) { spawnDmg(monEl, L("已死亡", "DEAD"), "on-monster"); return; }
     monsterHp = Math.max(0, monsterHp - dmg);
     restartAnim(monEl, "hurt");
     spawnDmg(monEl, "-" + dmg, "on-monster");
@@ -1394,25 +1618,25 @@
       monsterAlive = false;
       monEl.classList.add("dead");
       lifeCharges = Math.min(60, lifeCharges + 10); mpCharges = Math.min(60, mpCharges + 10); xp += 8;
-      simLog("💀 <b>擊殺腐屍蠻獸！</b> 雙藥水蓄量 +10、EXP +8%", "good");
-      toast("💀 擊殺成功！藥水蓄量回復");
+      simLog(L("💀 <b>擊殺腐屍蠻獸！</b> 雙藥水蓄量 +10、EXP +8%", "💀 <b>Rotting Brute slain!</b> +10 flask charges, +8% EXP"), "good");
+      toast(L("💀 擊殺成功！藥水蓄量回復", "💀 Kill! Flask charges restored"));
       renderSim();
       setTimeout(function () {
         monsterHp = 100; monsterAlive = true;
         monEl.classList.remove("dead"); renderMonster();
-        simLog("👹 另一隻腐屍蠻獸從黑暗中爬了出來…", "warn");
+        simLog(L("👹 另一隻腐屍蠻獸從黑暗中爬了出來…", "👹 Another Rotting Brute crawls out of the dark…"), "warn");
       }, 1500);
     }
   }
   function heroStrike(dmg) { restartAnim(heroEl, "cast"); hurtMonster(dmg); }
   function monsterAttack(dmg) {
-    if (!monsterAlive) { simLog("👹 怪已死亡，等待重生…"); return; }
+    if (!monsterAlive) { simLog(L("👹 怪已死亡，等待重生…", "👹 Monster dead — waiting for respawn…")); return; }
     restartAnim(monEl, "attack");
     setTimeout(function () { // 命中幀與撲咬峰值對齊（動畫 45% ≈ 170ms）
       restartAnim(heroEl, "hurt");
       restartAnim(stageEl, "shake");
       spawnDmg(heroEl, "-" + dmg, "on-hero");
-      damage(dmg, "👹 腐屍蠻獸撲咬");
+      damage(dmg, L("👹 腐屍蠻獸撲咬", "👹 Rotting Brute bit you"));
     }, 170);
   }
   if (monEl) {
@@ -1474,18 +1698,18 @@
 
   /* ---------- Skill bar casting ---------- */
   var SKILLS = [
-    { name: "火球術", en: "Fireball", desc: "投擲火焰寶石，命中時造成火焰傷害並點燃敵人。" },
-    { name: "閃電箭", en: "Lightning Arrow", desc: "射出導電箭矢，閃電傷害並連鎖至附近敵人。" },
-    { name: "寒霜新星", en: "Frost Nova", desc: "以自身為中心爆發寒霜，緩速並擊碎凍結敵人。" },
-    { name: "混沌飛彈", en: "Chaos Missile", desc: "混沌能量飛彈，持續侵蝕並留下混沌池。" }
+    { name: "火球術", en: "Fireball", desc: "投擲火焰寶石，命中時造成火焰傷害並點燃敵人。", descEn: "Hurl a fiery orb that deals fire damage and ignites enemies." },
+    { name: "閃電箭", en: "Lightning Arrow", desc: "射出導電箭矢，閃電傷害並連鎖至附近敵人。", descEn: "Fire a crackling arrow; lightning damage chains to nearby foes." },
+    { name: "寒霜新星", en: "Frost Nova", desc: "以自身為中心爆發寒霜，緩速並擊碎凍結敵人。", descEn: "Frost bursts around you, slowing and shattering frozen foes." },
+    { name: "混沌飛彈", en: "Chaos Missile", desc: "混沌能量飛彈，持續侵蝕並留下混沌池。", descEn: "A chaos missile that erodes over time and leaves a chaos pool." }
   ];
   skillBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
-      var i = parseInt(btn.dataset.skill, 10), s = SKILLS[i], cost = SKILL_COSTS[i];
+      var i = parseInt(btn.dataset.skill, 10), s = SKILLS[i], cost = SKILL_COSTS[i], sName = LANG === "en" ? s.en : s.name;
       btn.classList.remove("cast"); void btn.offsetWidth; btn.classList.add("cast");
-      if (mp < cost) { simLog("🔵 <b>" + s.name + "</b> 魔力不足（需要 " + cost + " MP）", "warn"); toast("🔵 魔力不足！喝點魔力藥水"); return; }
+      if (mp < cost) { simLog(L("🔵 <b>", "🔵 <b>") + sName + L("</b> 魔力不足（需要 ", "</b> not enough mana (needs ") + cost + L(" MP）", " MP)"), "warn"); toast(L("🔵 魔力不足！喝點魔力藥水", "🔵 Not enough mana! Drink a Mana Flask")); return; }
       mp -= cost;
-      simLog("✨ 施放 <b>" + s.name + "</b> · <span style='color:#8fc0ff'>−" + cost + " MP</span>");
+      simLog(L("✨ 施放 <b>", "✨ Cast <b>") + sName + "</b> · <span style='color:#8fc0ff'>−" + cost + " MP</span>");
       heroStrike(SKILL_DMG[i]);
       renderSim(); checkTrigger();
     });
@@ -1504,18 +1728,18 @@
   }
   function tipFor(key) {
     switch (key) {
-      case "flaskLife": return { c: RAR.rare, h: tt("生命藥水", RAR.rare, "Life Flask", [["Recovers 30% Life on use", "tt-line"], ["Consumes 10 of " + lifeCharges + " Charges on use", "tt-line"], ["Currently has " + lifeCharges + " Charges", "tt-affix"]], "Right click to drink.（點按藥水圖標也可）") };
-      case "flaskMana": return { c: RAR.rare, h: tt("魔力藥水", RAR.rare, "Mana Flask", [["Recovers 35% Mana on use", "tt-line"], ["Consumes 10 of " + mpCharges + " Charges on use", "tt-line"], ["Currently has " + mpCharges + " Charges", "tt-affix"]], "Right click to drink.（點按藥水圖標也可）") };
-      case "charmFrost": return { c: RAR.magic, h: tt("冰霜護符", RAR.magic, "Charm", [["被凍結時自動觸發", "tt-affix"], ["免疫凍結 4 秒", "tt-line"]], "護符會自動守護你。") };
-      case "charmEmber": return { c: RAR.magic, h: tt("火焰護符", RAR.magic, "Charm", [["被點燃時自動觸發", "tt-affix"], ["免疫點燃 4 秒", "tt-line"]], "低血觸發自動補血時它也會亮一下。") };
-      case "sword": return { c: RAR.unique, h: tt("裂空之刃", RAR.unique, "細劍", [["物理傷害: 42-78", "tt-line"], ["攻擊速度: 1.45", "tt-line"], ["暴擊率: +35%", "tt-affix"], ["擊中時回復 2% 生命", "tt-affix"], ["+18% 移動速度", "tt-affix"]], "劍身如裂空之痕，唯快不破。") };
-      case "chaos": return { c: RAR.currency, h: tt("混沌石", RAR.currency, "通貨", [["重鑄稀有裝備的隨機詞綴", "tt-line"]], "Right click to use. （展示用圖標）") };
-      case "divine": return { c: RAR.currency, h: tt("神聖石", RAR.currency, "通貨", [["重鑄裝備詞綴的數值至最高範圍", "tt-line"]], "Right click to use. （展示用圖標）") };
-      case "scroll": return { c: RAR.normal, h: tt("智慧卷軸", RAR.normal, "卷軸", [["鑑定未鑑定的裝備", "tt-line"]], "知識就是力量。") };
+      case "flaskLife": return { c: RAR.rare, h: tt(L("生命藥水", "Life Flask"), RAR.rare, "Life Flask", [["Recovers 30% Life on use", "tt-line"], ["Consumes 10 of " + lifeCharges + " Charges on use", "tt-line"], ["Currently has " + lifeCharges + " Charges", "tt-affix"]], L("Right click to drink.（點按藥水圖標也可）", "Right click to drink. (clicking the flask works too)")) };
+      case "flaskMana": return { c: RAR.rare, h: tt(L("魔力藥水", "Mana Flask"), RAR.rare, "Mana Flask", [["Recovers 35% Mana on use", "tt-line"], ["Consumes 10 of " + mpCharges + " Charges on use", "tt-line"], ["Currently has " + mpCharges + " Charges", "tt-affix"]], L("Right click to drink.（點按藥水圖標也可）", "Right click to drink. (clicking the flask works too)")) };
+      case "charmFrost": return { c: RAR.magic, h: tt(L("冰霜護符", "Frost Charm"), RAR.magic, "Charm", [[L("被凍結時自動觸發", "Triggers automatically when Frozen"), "tt-affix"], [L("免疫凍結 4 秒", "Immune to Freeze for 4 seconds"), "tt-line"]], L("護符會自動守護你。", "A charm guards you on its own.")) };
+      case "charmEmber": return { c: RAR.magic, h: tt(L("火焰護符", "Ember Charm"), RAR.magic, "Charm", [[L("被點燃時自動觸發", "Triggers automatically when Ignited"), "tt-affix"], [L("免疫點燃 4 秒", "Immune to Ignite for 4 seconds"), "tt-line"]], L("低血觸發自動補血時它也會亮一下。", "It also flashes when auto-flask triggers.")) };
+      case "sword": return { c: RAR.unique, h: tt(L("裂空之刃", "Riftblade"), RAR.unique, L("細劍", "Rapier"), [[L("物理傷害: 42-78", "Physical Damage: 42-78"), "tt-line"], [L("攻擊速度: 1.45", "Attacks per Second: 1.45"), "tt-line"], [L("暴擊率: +35%", "Critical Hit Chance: +35%"), "tt-affix"], [L("擊中時回復 2% 生命", "Gain 2% of Damage as Life on Hit"), "tt-affix"], [L("+18% 移動速度", "+18% Movement Speed"), "tt-affix"]], L("劍身如裂空之痕，唯快不破。", "Its edge tears the void — speed above all.")) };
+      case "chaos": return { c: RAR.currency, h: tt(L("混沌石", "Chaos Orb"), RAR.currency, L("通貨", "Currency"), [[L("重鑄稀有裝備的隨機詞綴", "Rerolls the random mods of a Rare item"), "tt-line"]], L("Right click to use. （展示用圖標）", "Right click to use. (display icon)")) };
+      case "divine": return { c: RAR.currency, h: tt(L("神聖石", "Divine Orb"), RAR.currency, L("通貨", "Currency"), [[L("重鑄裝備詞綴的數值至最高範圍", "Rerolls an item's mod values to their maximums"), "tt-line"]], L("Right click to use. （展示用圖標）", "Right click to use. (display icon)")) };
+      case "scroll": return { c: RAR.normal, h: tt(L("智慧卷軸", "Scroll of Wisdom"), RAR.normal, L("卷軸", "Scroll"), [[L("鑑定未鑑定的裝備", "Identifies an unidentified item"), "tt-line"]], L("知識就是力量。", "Knowledge is power.")) };
       default:
         if (key.indexOf("skill") === 0) {
           var i = parseInt(key.slice(5), 10), s = SKILLS[i];
-          return { c: RAR.gem, h: tt(s.name, RAR.gem, s.en + " · 技能寶石", [[s.desc, "tt-line"], ["消耗 " + SKILL_COSTS[i] + " 魔力", "tt-req"]]) };
+          return { c: RAR.gem, h: tt(L(s.name, s.en), RAR.gem, LANG === "en" ? s.en + " · Skill Gem" : s.en + " · 技能寶石", [[L(s.desc, s.descEn), "tt-line"], [L("消耗 " + SKILL_COSTS[i] + " 魔力", "Costs " + SKILL_COSTS[i] + " Mana"), "tt-req"]]) };
         }
         return { c: RAR.normal, h: "" };
     }
@@ -1549,6 +1773,8 @@
     ["screenshots/07-about.png", "關於 About"],
     ["screenshots/08-settings.png", "工具設定 Settings"]
   ];
+  var CAPTIONS_EN = ["Health Monitor", "Inventory Automation", "Skill Combo", "Status", "Help", "Version & Updates", "About", "Settings"];
+  function captionOf(i) { return LANG === "en" ? CAPTIONS_EN[i] : SHOTS[i][1]; }
   SHOTS.forEach(function (s) { var im = new Image(); im.src = s[0]; });
   var gImg = document.getElementById("gImg"), gCap = document.getElementById("gCap"),
       gCount = document.getElementById("gCount"), gMain = document.getElementById("gMain"),
@@ -1566,8 +1792,8 @@
     idx = (i + SHOTS.length) % SHOTS.length;
     gImg.classList.add("fade");
     setTimeout(function () {
-      gImg.src = SHOTS[idx][0]; gImg.alt = SHOTS[idx][1];
-      gCap.textContent = SHOTS[idx][1];
+      gImg.src = SHOTS[idx][0]; gImg.alt = captionOf(idx);
+      gCap.textContent = captionOf(idx);
       gCount.textContent = (idx + 1) + " / " + SHOTS.length;
       thumbBtns.forEach(function (b, j) { b.classList.toggle("sel", j === idx); });
       gImg.classList.remove("fade");
@@ -1617,14 +1843,14 @@
   /* Lightbox */
   var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
   function openLb() {
-    lbImg.src = SHOTS[idx][0]; lbImg.alt = SHOTS[idx][1]; lbCap.textContent = SHOTS[idx][1];
+    lbImg.src = SHOTS[idx][0]; lbImg.alt = captionOf(idx); lbCap.textContent = captionOf(idx);
     lb.classList.add("open"); document.body.style.overflow = "hidden";
     document.getElementById("lbClose").focus({ preventScroll: true });
   }
   function closeLb() { lb.classList.remove("open"); document.body.style.overflow = ""; gMain.focus({ preventScroll: true }); }
   function lbGo(d) {
     idx = (idx + d + SHOTS.length) % SHOTS.length;
-    lbImg.src = SHOTS[idx][0]; lbImg.alt = SHOTS[idx][1]; lbCap.textContent = SHOTS[idx][1];
+    lbImg.src = SHOTS[idx][0]; lbImg.alt = captionOf(idx); lbCap.textContent = captionOf(idx);
     go(idx);
   }
   gImg.addEventListener("click", openLb);
