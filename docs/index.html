@@ -661,7 +661,7 @@
             <div class="segs mana" id="manaSegs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="flask-lab">魔力藥水 <span class="mini-kbd">E</span></div>
           </div>
-          <div class="orb-wrap">
+          <div class="orb-wrap" id="orbMp">
             <div class="orb-holder"><canvas class="px-orb" id="cvMp" width="56" height="56" aria-label="魔力球"></canvas><div class="val" id="valMp">100</div></div>
             <div class="orb-lab"><strong>MP</strong> 魔力 · 右下球</div>
             <div class="spirit-lab">SPIRIT 金弧</div>
@@ -671,7 +671,7 @@
       </div>
       <div class="sim-panel rv wide">
         <h3>控制面板</h3>
-        <p class="hint">模擬工具的監控迴圈：傷害、補血、閾值觸發。藥水每次消耗 10 蓄量，巡航擊殺回復蓄量。</p>
+        <p class="hint">比照工具的雙資源監控：HP 與 MP 各看各的百分比，各自低於閾值就自動喝對應藥水（各扣 10 蓄量，巡航施放技能會耗魔）。</p>
         <div class="sim-controls">
           <div>
             <div class="ctl-row">
@@ -680,8 +680,16 @@
               <button type="button" class="sim-btn" id="btnCruise" aria-pressed="false">🚶 自動巡航：關</button>
             </div>
             <div class="thr-wrap" style="margin-top:18px">
-              <label for="thrRange"><span>自動補血閾值（低於此值觸發）</span><b id="thrVal">35%</b></label>
+              <label for="autoPotionToggle"><span>自動喝水（雙資源監控，工具的 F10 開關語意）</span></label>
+              <label style="cursor:pointer;color:var(--text)"><input type="checkbox" id="autoPotionToggle" checked style="accent-color:var(--gold);width:17px;height:17px;vertical-align:-3px"> 啟用 — HP/MP 低於各自閾值自動喝對應藥水</label>
+            </div>
+            <div class="thr-wrap" style="margin-top:14px">
+              <label for="thrRange"><span>🩸 生命自動喝水閾值（低於觸發生命藥水）</span><b id="thrVal">35%</b></label>
               <input type="range" id="thrRange" min="5" max="90" value="35" step="1">
+            </div>
+            <div class="thr-wrap" style="margin-top:8px">
+              <label for="thrRangeMp"><span>🔵 魔力自動喝水閾值（低於觸發魔力藥水）</span><b id="thrValMp">25%</b></label>
+              <input type="range" id="thrRangeMp" min="5" max="90" value="25" step="1">
             </div>
             <div class="loot-row" aria-label="戰利品展示，hover 查看說明">
               <button type="button" class="loot" data-tip="sword"><img class="px-img" src="pixel/sword.png" alt="劍（像素圖）"><span>裂空之刃</span></button>
@@ -1179,11 +1187,11 @@
   });
 
   /* ---------- Live HP/MP simulator ---------- */
-  var hp = 100, mp = 100, thr = 35, armed = true, cruise = false, cruiseTimer = null, healCdUntil = 0;
+  var hp = 100, mp = 100, thr = 35, thrMp = 25, armed = true, armedMp = true, autoPotion = true, cruise = false, cruiseTimer = null, healCdUntil = 0;
   var lifeCharges = 60, mpCharges = 60, xp = 12;
   var SKILL_COSTS = [12, 18, 10, 22];
   var valHp = document.getElementById("valHp"), valMp = document.getElementById("valMp"),
-      orbHpEl = document.getElementById("orbHp"), logEl = document.getElementById("simLog"),
+      orbHpEl = document.getElementById("orbHp"), orbMpEl = document.getElementById("orbMp"), logEl = document.getElementById("simLog"),
       heroHpTxt = document.getElementById("heroHpTxt"),
       skillBtns = document.querySelectorAll(".slot"),
       lifeSegsEl = document.getElementById("lifeSegs"), manaSegsEl = document.getElementById("manaSegs"),
@@ -1205,7 +1213,9 @@
   function renderSim() {
     valHp.textContent = hp; valMp.textContent = mp;
     orbHpEl.classList.toggle("danger", hp < thr);
+    if (orbMpEl) orbMpEl.classList.toggle("danger", mp < thrMp);
     if (hp > thr + 8) armed = true;
+    if (mp > thrMp + 8) armedMp = true;
     skillBtns.forEach(function (b, i) { b.classList.toggle("nomp", mp < SKILL_COSTS[i]); });
     setSegs(lifeSegsEl, lifeCharges); setSegs(manaSegsEl, mpCharges);
     if (flaskLifeBtn) flaskLifeBtn.classList.toggle("empty", lifeCharges < 10);
@@ -1217,13 +1227,33 @@
   function checkTrigger() {
     if (hp < thr && armed) {
       armed = false;
-      hp = Math.min(100, hp + 28);
-      mp = Math.max(0, mp - 12);
-      orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal");
-      simLog("🩸 <b>低於閾值 " + thr + "%</b> — 自動回復已觸發（+28 HP）", "warn");
-      toast("🩸 低血量！自動回復觸發 +28");
-      var crow = document.getElementById("charmRow");
-      if (crow) { crow.classList.remove("hit"); void crow.offsetWidth; crow.classList.add("hit"); }
+      if (autoPotion && lifeCharges >= 10) {
+        lifeCharges -= 10; hp = Math.min(100, hp + 30);
+        orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal");
+        simLog("🩸 HP 低於閾值 " + thr + "% — 自動喝<b>生命藥水</b> +30（蓄量剩 " + lifeCharges + "）", "warn");
+        toast("🩸 低血量！自動喝生命藥水 +30");
+        var crow = document.getElementById("charmRow");
+        if (crow) { crow.classList.remove("hit"); void crow.offsetWidth; crow.classList.add("hit"); }
+      } else if (autoPotion) {
+        simLog("🧪 HP 低於閾值，但生命藥水蓄量不足（剩 " + lifeCharges + "）", "warn");
+        toast("🧪 生命藥水蓄量不足！");
+      } else {
+        simLog("⚠️ HP 低於閾值 " + thr + "% — 自動喝水已關閉，僅警告", "warn");
+      }
+      renderSim();
+    }
+    if (mp < thrMp && armedMp) {
+      armedMp = false;
+      if (autoPotion && mpCharges >= 10) {
+        mpCharges -= 10; mp = Math.min(100, mp + 35);
+        simLog("🔵 MP 低於閾值 " + thrMp + "% — 自動喝<b>魔力藥水</b> +35（蓄量剩 " + mpCharges + "）", "warn");
+        toast("🔵 魔力不足！自動喝魔力藥水 +35");
+      } else if (autoPotion) {
+        simLog("🧪 MP 低於閾值，但魔力藥水蓄量不足（剩 " + mpCharges + "）", "warn");
+        toast("🧪 魔力藥水蓄量不足！");
+      } else {
+        simLog("⚠️ MP 低於閾值 " + thrMp + "% — 自動喝水已關閉，僅警告", "warn");
+      }
       renderSim();
     }
   }
@@ -1231,7 +1261,7 @@
     hp = Math.max(0, hp - n); mp = Math.min(100, mp + 2);
     simLog((why || "💥") + " 受到 <b>" + n + "</b> 點傷害 · HP <b>" + hp + "%</b>");
     renderSim(); checkTrigger();
-    if (hp === 0) { simLog("💀 <b>HP 歸零</b> — 模擬重置", "warn"); setTimeout(function () { hp = 100; mp = 100; armed = true; renderSim(); simLog("✨ 已復活回滿狀態", "good"); }, 900); }
+    if (hp === 0) { simLog("💀 <b>HP 歸零</b> — 模擬重置", "warn"); setTimeout(function () { hp = 100; mp = 100; armed = true; armedMp = true; renderSim(); simLog("✨ 已復活回滿狀態", "good"); }, 900); }
   }
   document.getElementById("btnHit").addEventListener("click", function () { damage(18); });
   function flashHeal() { orbHpEl.classList.remove("flash-heal"); void orbHpEl.offsetWidth; orbHpEl.classList.add("flash-heal"); }
@@ -1261,6 +1291,18 @@
     thrVal.textContent = thr + "%";
     renderSim(); checkTrigger();
   });
+  var thrRangeMp = document.getElementById("thrRangeMp"), thrValMp = document.getElementById("thrValMp");
+  if (thrRangeMp) thrRangeMp.addEventListener("input", function () {
+    thrMp = parseInt(thrRangeMp.value, 10);
+    thrValMp.textContent = thrMp + "%";
+    renderSim(); checkTrigger();
+  });
+  var autoToggle = document.getElementById("autoPotionToggle");
+  if (autoToggle) autoToggle.addEventListener("change", function () {
+    autoPotion = autoToggle.checked;
+    simLog(autoPotion ? "✅ 自動喝水已啟用（HP/MP 雙閾值監控）" : "⏸️ 自動喝水已關閉 — 低於閾值僅警告", autoPotion ? "good" : "warn");
+    if (autoPotion) { armed = true; armedMp = true; checkTrigger(); }
+  });
   var btnCruise = document.getElementById("btnCruise");
   btnCruise.addEventListener("click", function () {
     cruise = !cruise;
@@ -1271,6 +1313,10 @@
       simLog("🚶 自動巡航開始 — 模擬持續受傷", "good");
       cruiseTimer = setInterval(function () {
         damage(2 + Math.floor(Math.random() * 5));
+        if (Math.random() < 0.4) { // 巡航會施放技能耗魔，魔力藥水自動觸發才看得到
+          var ci = Math.floor(Math.random() * 4), cc = SKILL_COSTS[ci];
+          if (mp >= cc) { mp -= cc; simLog("✨ 巡航施放 <b>" + SKILLS[ci].name + "</b> · −" + cc + " MP"); renderSim(); checkTrigger(); }
+        }
         lifeCharges = Math.min(60, lifeCharges + 3); mpCharges = Math.min(60, mpCharges + 3);
         xp += 0.8 + Math.random() * 0.9;
         if (xp >= 100) { xp -= 100; simLog("⭐ <b>升級！</b> EXP 歸零重新累積", "good"); toast("⭐ 升級！"); }
@@ -1362,7 +1408,7 @@
       if (mp < cost) { simLog("🔵 <b>" + s.name + "</b> 魔力不足（需要 " + cost + " MP）", "warn"); toast("🔵 魔力不足！喝點魔力藥水"); return; }
       mp -= cost;
       simLog("✨ 施放 <b>" + s.name + "</b> · <span style='color:#8fc0ff'>−" + cost + " MP</span>");
-      renderSim();
+      renderSim(); checkTrigger();
     });
   });
 
