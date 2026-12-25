@@ -1357,11 +1357,11 @@
   ];
   skillBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
-      var i = parseInt(btn.dataset.skill, 10), s = SKILLS[i];
+      var i = parseInt(btn.dataset.skill, 10), s = SKILLS[i], cost = SKILL_COSTS[i];
       btn.classList.remove("cast"); void btn.offsetWidth; btn.classList.add("cast");
-      if (mp < s.cost) { simLog("🔵 <b>" + s.name + "</b> 魔力不足（需要 " + s.cost + " MP）", "warn"); toast("🔵 魔力不足！喝點魔力藥水"); return; }
-      mp -= s.cost;
-      simLog("✨ 施放 <b>" + s.name + "</b> · <span style='color:#8fc0ff'>−" + s.cost + " MP</span>");
+      if (mp < cost) { simLog("🔵 <b>" + s.name + "</b> 魔力不足（需要 " + cost + " MP）", "warn"); toast("🔵 魔力不足！喝點魔力藥水"); return; }
+      mp -= cost;
+      simLog("✨ 施放 <b>" + s.name + "</b> · <span style='color:#8fc0ff'>−" + cost + " MP</span>");
       renderSim();
     });
   });
@@ -1390,7 +1390,7 @@
       default:
         if (key.indexOf("skill") === 0) {
           var i = parseInt(key.slice(5), 10), s = SKILLS[i];
-          return { c: RAR.gem, h: tt(s.name, RAR.gem, s.en + " · 技能寶石", [[s.desc, "tt-line"], ["消耗 " + s.cost + " 魔力", "tt-req"]]) };
+          return { c: RAR.gem, h: tt(s.name, RAR.gem, s.en + " · 技能寶石", [[s.desc, "tt-line"], ["消耗 " + SKILL_COSTS[i] + " 魔力", "tt-req"]]) };
         }
         return { c: RAR.normal, h: "" };
     }
