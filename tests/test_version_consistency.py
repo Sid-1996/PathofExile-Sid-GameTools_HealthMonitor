@@ -5,9 +5,6 @@
 1. release.ps1 的版本欄位同步與發布前一致性閘門。
    PowerShell 測試一律在隔離 sandbox 內執行：以 AST 從 release.ps1 擷取真實函式再呼叫，
    不操作正式 repo 的 index / tag / remote。
-2. latest_version.txt / latest_version_prerelease.txt 的 UTF-8 BOM 已清除，
-   且 Windows PowerShell 5.1 與 PowerShell 7 寫出的位元組完全一致。
-3. src/updater_core._parse_version() 容忍開頭的 UTF-8 BOM。
 
 唯一真相來源是 src/_version.py 的 __version__；pyproject.toml 兩處與 uv.lock
 專案條目都是衍生值，必須與它一致。
@@ -22,8 +19,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-
-from updater_core import _parse_version
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RELEASE_PS1 = REPO_ROOT / "release.ps1"
@@ -43,7 +38,6 @@ CRLF = "[char]13 + [char]10"
 PS_FUNCTIONS = [
     "Read-TextFileRaw",
     "Write-TextFileRaw",
-    "Write-Utf8NoBomText",
     "Test-VersionFormat",
     "Get-TomlSectionValue",
     "Set-TomlSectionValue",
@@ -427,67 +421,7 @@ def test_consistency_gate_detects_uv_lock_mismatch(tmp_path, ps_funcs, sandbox):
     assert "ok=False" in out
 
 
-# ── 5. BOM 處理 ────────────────────────────────────────────────────
-
-
-@requires_pwsh
-def test_write_utf8_no_bom_produces_clean_bytes(tmp_path, ps_funcs):
-    body = "\n".join(
-        [
-            'Write-Utf8NoBomText -Path $env:PS_OUT -Text ("1.4.0" + ' + LF + ")",
-            "$b = [System.IO.File]::ReadAllBytes($env:PS_OUT)",
-            '"bom=" + ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF)',
-            '"hex=" + (($b | ForEach-Object { $_.ToString("X2") }) -join "")',
-        ]
-    )
-    code, out, err = run_ps(body, tmp_path, env={"PS_FUNCS": str(ps_funcs), "PS_OUT": str(tmp_path / "out.txt")})
-    assert code == 0, err
-    assert "bom=False" in out
-    assert "hex=312E342E300A" in out
-
-
-def test_repo_version_files_have_no_bom():
-    """正式 repo 的版本檔不得帶 UTF-8 BOM（舊版 client 會解析失敗）。"""
-    for name in ("latest_version.txt", "latest_version_prerelease.txt"):
-        raw = (REPO_ROOT / name).read_bytes()
-        assert not raw.startswith(b"\xef\xbb\xbf"), name + " 仍帶 UTF-8 BOM"
-        assert raw.decode("utf-8").strip(), name + " 內容為空"
-
-
-@requires_pwsh
-@requires_ps51
-def test_ps51_and_ps7_write_identical_bytes(tmp_path, ps_funcs):
-    """Windows PowerShell 5.1 與 PowerShell 7 必須寫出完全相同的位元組。"""
-    body = 'Write-Utf8NoBomText -Path $env:PS_OUT -Text ("1.4.0" + ' + LF + ")"
-    out7 = tmp_path / "ps7.txt"
-    out51 = tmp_path / "ps51.txt"
-    code7, _, err7 = run_ps(body, tmp_path, env={"PS_FUNCS": str(ps_funcs), "PS_OUT": str(out7)})
-    code51, _, err51 = run_ps(body, tmp_path, shell=POWERSHELL_51, env={"PS_FUNCS": str(ps_funcs), "PS_OUT": str(out51)})
-    assert code7 == 0, err7
-    assert code51 == 0, err51
-    assert out7.read_bytes() == out51.read_bytes()
-    assert out7.read_bytes() == b"1.4.0\n"
-
-
-# ── 6. _parse_version 的 BOM 容錯 ──────────────────────────────────
-
-
-def test_parse_version_tolerates_bom():
-    assert _parse_version("\ufeff1.4.0") == (1, 4, 0, 1)
-    assert _parse_version("\ufeffv1.4.0") == (1, 4, 0, 1)
-
-
-def test_parse_version_keeps_existing_behaviour():
-    assert _parse_version("1.4.0") == (1, 4, 0, 1)
-    assert _parse_version("v1.4.0") == (1, 4, 0, 1)
-    assert _parse_version("1.2.2-beta") == (1, 2, 2, 0)
-    assert _parse_version("") == (0,)
-    assert _parse_version("abc") == (0,)
-    assert _parse_version("1.4") == (0,)
-    assert _parse_version("1.4.0") > _parse_version("1.4.0-beta")
-
-
-# ── 7. staging allowlist 靜態檢查 ──────────────────────────────────
+# ── 5. staging allowlist 靜態檢查 ──────────────────────────────────
 
 
 def test_staging_allowlist_includes_uv_lock_and_pyproject():
@@ -508,24 +442,20 @@ def test_staging_allowlist_includes_uv_lock_and_pyproject():
     assert "uv.lock" not in optional
 
 
-# ── 8. 端到端：release.ps1 的中止行為（隔離 sandbox git repo）─────────
+# ── 6. 端到端：release.ps1 的中止行為（隔離 sandbox git repo）─────────
 
 RELEASE_REQUIRED_STUBS = (
-    "src/updater_core.py",
     "src/auto_update.py",
-    "updater_main.py",
     "tools/build.py",
-    "tools/make_delta.py",
     "scripts/requirements.txt",
-    "latest_version.txt",
 )
 
 
 def make_release_sandbox(root, venv="real"):
     """建立可執行 release.ps1 的 sandbox git repo（所有必要路徑皆存在且已提交）。
 
-    venv：'real'（預設，junction 指向專案真實 .venv）／'fake'（只有 PyInstaller 桩模組 → 缺 requests）／
-          'empty'（沒有 site-packages → 缺 PyInstaller 與 requests）／'none'（完全沒有 .venv）。
+    venv：'real'（預設，junction 指向專案真實 .venv）／'fake'（只有 PyInstaller 桩模組）／
+          'empty'（沒有 site-packages → 缺 PyInstaller）／'none'（完全沒有 .venv）。
     """
     write_sandbox(root)
     for rel in RELEASE_REQUIRED_STUBS:
@@ -1020,12 +950,11 @@ def test_release_script_never_calls_bare_python():
     assert "python $makeDelta" not in text
 
 
-def test_build_and_delta_use_same_venv_interpreter():
-    """build 與 delta 必須使用同一個 .venv Python（不得各自挑選 interpreter）。"""
+def test_release_build_uses_venv_python():
+    """build 必須使用專案鎖定的 .venv Python（Resolve-BuildPython 解析後經 Invoke-VenvPython 執行）。"""
     text = RELEASE_PS1.read_text(encoding="utf-8-sig")
     assert "Resolve-BuildPython -RepoRoot $PSScriptRoot" in text
     assert re.search(r"Invoke-VenvPython -Python \$venvPython -Arguments @\(\$buildScript\)", text)
-    assert re.search(r"Invoke-VenvPython -Python \$venvPython -Arguments @\(\$makeDelta", text)
 
 
 def test_release_and_build_bat_share_same_venv_strategy():
@@ -1126,7 +1055,7 @@ def test_path_python_is_never_used(tmp_path, ps_funcs):
 
 # ── 發布環境檢查：時機與依賴（Phase 4D-6-R1）────────────────────────────
 
-VERSION_FILES = ("src/_version.py", "pyproject.toml", "uv.lock", "latest_version.txt")
+VERSION_FILES = ("src/_version.py", "pyproject.toml", "uv.lock")
 
 
 def _version_bytes(root):
@@ -1137,7 +1066,7 @@ def _version_bytes(root):
 @requires_pwsh
 @requires_git
 def test_missing_venv_fails_before_any_version_write(tmp_path):
-    """缺 .venv → 在任何版本檔寫入之前失敗（版本來源與 latest_version.txt 完全不動）。"""
+    """缺 .venv → 在任何版本檔寫入之前失敗（版本來源完全不被寫入）。"""
     root = make_release_sandbox(tmp_path / "rel", venv="none")
     before = _version_bytes(root)
     log = tmp_path / "shim.log"
@@ -1162,56 +1091,6 @@ def test_missing_pyinstaller_fails_before_any_version_write(tmp_path):
 
 @requires_pwsh
 @requires_git
-def test_general_release_requires_requests(tmp_path):
-    """一般正式發布會執行 delta → 缺 requests 必須明確失敗（且版本檔未被寫入）。"""
-    root = make_release_sandbox(tmp_path / "rel", venv="fake")
-    before = _version_bytes(root)
-    shim_dir = write_git_shim(tmp_path / "shim")
-    write_cmd_shim(shim_dir, "uv.cmd", UV_SHIM)
-    proc = run_release(
-        root,
-        ["-Version", "1.5.0"],
-        shim_dir=shim_dir,
-        log_path=tmp_path / "shim.log",
-        extra_env=release_env(tmp_path, UV_SHIM_LOG=tmp_path / "uv.log", UV_SHIM_EXIT=0, UV_SHIM_MODE=""),
-    )
-    assert proc.returncode != 0, proc.stdout + proc.stderr
-    assert "requests" in proc.stdout
-    assert _version_bytes(root) == before, "依賴檢查必須發生在任何版本檔寫入之前"
-
-
-@requires_pwsh
-@requires_git
-def test_preview_does_not_require_requests(tmp_path):
-    """-Preview 不執行 delta → 缺 requests 不得阻擋環境檢查。"""
-    root = make_release_sandbox(tmp_path / "rel", venv="fake")
-    shim_dir = write_git_shim(tmp_path / "shim")
-    write_cmd_shim(shim_dir, "uv.cmd", UV_SHIM)
-    proc = run_release(
-        root,
-        ["-Version", "1.5.0", "-Preview"],
-        shim_dir=shim_dir,
-        log_path=tmp_path / "shim.log",
-        extra_env=release_env(tmp_path, UV_SHIM_LOG=tmp_path / "uv.log", UV_SHIM_EXIT=0, UV_SHIM_MODE=""),
-    )
-    assert "Build interpreter:" in proc.stdout, proc.stdout + proc.stderr
-    assert "缺少必要套件" not in proc.stdout, "Preview 不該要求 requests：" + proc.stdout
-
-
-@requires_pwsh
-@requires_git
-def test_testrepo_does_not_require_requests(tmp_path):
-    """-TestRepo 不執行 delta → 缺 requests 不得阻擋環境檢查。"""
-    root = make_release_sandbox(tmp_path / "rel", venv="fake")
-    prepare_testrepo_assets(root)
-    proc = run_testrepo(root, tmp_path)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "Build interpreter:" in proc.stdout
-    assert "缺少必要套件" not in proc.stdout, "TestRepo 不該要求 requests：" + proc.stdout
-
-
-@requires_pwsh
-@requires_git
 def test_stageonly_does_not_require_venv(tmp_path):
     """-StageOnly 是唯讀自我檢查（不建置）→ 沒有 .venv 也必須照常完成 staging。"""
     root = make_release_sandbox(tmp_path / "rel", venv="none")
@@ -1224,8 +1103,8 @@ def test_stageonly_does_not_require_venv(tmp_path):
 
 @requires_pwsh
 @requires_git
-def test_build_and_delta_run_with_same_venv_interpreter(tmp_path):
-    """完整發布流程（隔離 sandbox）：build 與 delta 必須由同一個 .venv interpreter 執行。"""
+def test_build_runs_with_venv_interpreter(tmp_path):
+    """完整發布流程（隔離 sandbox）：build 必須由專案鎖定的 .venv interpreter 執行。"""
     root = make_release_sandbox(tmp_path / "rel", venv="real")
     probe = tmp_path / "interpreter.txt"
     (root / "tools" / "build.py").write_text(
@@ -1235,10 +1114,6 @@ def test_build_and_delta_run_with_same_venv_interpreter(tmp_path):
         "pkg.mkdir(parents=True, exist_ok=True)\n"
         "(pkg / 'dummy.txt').write_text('x', encoding='utf-8')\n"
         "sys.exit(0)\n",
-        encoding="utf-8",
-    )
-    (root / "tools" / "make_delta.py").write_text(
-        "import os, sys, pathlib\npathlib.Path(os.environ['GTOOLS_PROBE']).open('a', encoding='utf-8').write('delta=' + sys.executable + '\\n')\nsys.exit(0)\n",
         encoding="utf-8",
     )
     # 正式發布會 push 到 origin → sandbox 以本地 bare repo 當遠端（不碰任何真實 remote）
@@ -1273,7 +1148,6 @@ def test_build_and_delta_run_with_same_venv_interpreter(tmp_path):
     assert proc.returncode == 0, proc.stdout + proc.stderr
     recorded = probe.read_text(encoding="utf-8")
     lines = {line.split("=", 1)[0]: line.split("=", 1)[1].strip().lower() for line in recorded.splitlines() if "=" in line}
-    assert lines.get("build") == lines.get("delta"), "build 與 delta 必須使用同一個 interpreter：" + recorded
     assert lines.get("build", "").endswith(".venv\\scripts\\python.exe"), "必須是專案 .venv interpreter：" + recorded
 
 
@@ -1296,9 +1170,9 @@ def make_sandbox_venv(root, kind):
     """在 sandbox 建立 .venv（測試用；建立於 git commit 之後，不進版本庫）。
 
     kind：
-      'real'  → junction 指向專案真實 .venv（含 PyInstaller 與 requests）
-      'fake'  → 假的 .venv：只有 PyInstaller 桩模組 → 模擬「缺 requests」
-      'empty' → 假的 .venv：沒有 site-packages → 模擬「缺 PyInstaller 與 requests」
+      'real'  → junction 指向專案真實 .venv（含 PyInstaller）
+      'fake'  → 假的 .venv：只有 PyInstaller 桩模組
+      'empty' → 假的 .venv：沒有 site-packages → 模擬「缺 PyInstaller」
       'none'  → 完全不建立 .venv
     """
     if kind == "none":

@@ -1,8 +1,8 @@
 ﻿# release.ps1
-# 一鍵發佈腳本：版本號同步 → build → ZIP → git tag → GitHub Release
+# 一鍵發佈腳本：版本號同步 → build → Velopack 打包 → git tag → GitHub Release
 # Usage:
-#   .\release.ps1                # 正式版：更新 latest_version.txt
-#   .\release.ps1 -Preview       # 測試版：只更新 latest_version_prerelease.txt，建 Pre-release
+#   .\release.ps1                # 正式版：建正式 Release（Velopack default channel）
+#   .\release.ps1 -Preview       # 測試版：建 Pre-release（Velopack beta channel）
 #   .\release.ps1 -Version 1.3.0 # 指定版本號
 #   .\release.ps1 -TestRepo [-Preview] [-Version X.Y.Z-test.N]
 #                                # 測試倉模式：Velopack 資產只發到 release-test 倉，
@@ -26,12 +26,8 @@ $ErrorActionPreference = "Stop"
 #   它們由 AGENTS.md 的分階段開發 commit 負責，release commit 只含發布流程專屬檔案。
 $script:RequiredStagePaths = @(
     "src/_version.py",
-    "latest_version.txt",
-    "src/updater_core.py",
     "src/auto_update.py",
-    "updater_main.py",
     "tools/build.py",
-    "tools/make_delta.py",
     "scripts/requirements.txt",
     "release.ps1",
     # 版本衍生欄位：pyproject.toml 會隨版本更新而變動，必須納入 release commit，
@@ -46,11 +42,9 @@ $script:RequiredStagePaths = @(
 #   不存在 → 只略過並提示（不得讓整個 staging 清單失敗）。
 #   manifest.json / delta_info.json 為 .gitignore 排除的建置產物 → 一律略過（不使用 git add -f）。
 $script:OptionalStagePaths = @(
-    "latest_version_prerelease.txt",
     "index.html",
     "sitemap.xml",
-    "manifest.json",
-    "delta_info.json"
+    "manifest.json"
 )
 
 function Invoke-Git {
@@ -340,20 +334,6 @@ function Write-TextFileRaw {
         [Parameter(Mandatory = $true)][bool]$HasBom
     )
     $enc = New-Object System.Text.UTF8Encoding($HasBom)
-    [System.IO.File]::WriteAllText($Path, $Text, $enc)
-}
-
-function Write-Utf8NoBomText {
-    <#
-      .SYNOPSIS 固定寫成 UTF-8（無 BOM）。
-      .DESCRIPTION Windows PowerShell 5.1 的 -Encoding UTF8 會寫入 BOM，PowerShell 7 不會；
-                 本函式在兩者產生完全相同的位元組。
-    #>
-    param(
-        [Parameter(Mandatory = $true)][string]$Path,
-        [Parameter(Mandatory = $true)][string]$Text
-    )
-    $enc = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($Path, $Text, $enc)
 }
 
@@ -798,12 +778,9 @@ try {
     # 缺 .venv 或缺必要套件時明確中止；絕不退回 PATH 上的系統 Python。
     # 檢查點在「任何版本檔寫入」之前：環境未就緒時不得留下未發布的版本變更。
     # -StageOnly 是唯讀自我檢查（不建置）→ 不需要 .venv。
-    # requests 只有 delta（tools/make_delta.py → updater_core）需要；
-    # -Preview / -TestRepo 不執行 delta，故只要求 PyInstaller。
     $venvPython = ""
     if (-not $StageOnly) {
         $buildModules = @("PyInstaller")
-        if (-not $Preview -and -not $TestRepo) { $buildModules += "requests" }
         $venvPython = Resolve-BuildPython -RepoRoot $PSScriptRoot -RequiredModules $buildModules
     }
 
@@ -879,24 +856,8 @@ if ($StageOnly) {
     exit 0
 }
 
-# 版本檔同步（TestRepo 模式跳過：不碰主倉任何檔案）
-$baseVersion = ""
+# 同步 GitHub Pages（TestRepo 模式跳過：不碰主倉任何檔案）
 if (-not $TestRepo) {
-    # base_version = 上一版（覆寫 latest_version.txt 之前先讀，供 make_delta 比對）
-    $latestFile = Join-Path $PSScriptRoot "latest_version.txt"
-    if (Test-Path $latestFile) {
-        $baseVersion = (Get-Content -Path $latestFile -Encoding utf8 | Select-Object -First 1).Trim()
-    }
-    if ($Preview) {
-        $preFile = Join-Path $PSScriptRoot "latest_version_prerelease.txt"
-        Write-Utf8NoBomText -Path $preFile -Text "$currentVersion`n"
-        Write-Host "  latest_version_prerelease.txt → $currentVersion (preview)"
-        Write-Host "  latest_version.txt unchanged"
-    } else {
-        Write-Utf8NoBomText -Path (Join-Path $PSScriptRoot "latest_version.txt") -Text "$currentVersion`n"
-        Write-Host "  latest_version.txt → $currentVersion"
-    }
-
     # ── 同步 GitHub Pages (index.html + sitemap.xml) ─────────
     $indexHtml = Join-Path $PSScriptRoot "index.html"
     if (Test-Path $indexHtml) {
@@ -915,7 +876,7 @@ if (-not $TestRepo) {
         Write-Host "  sitemap.xml → lastmod $today"
     }
 } else {
-    Write-Host "  [TestRepo] skip version files / GitHub Pages sync"
+    Write-Host "  [TestRepo] skip GitHub Pages sync"
 }
 
 # ── 檢查 gh CLI ──────────────────────────────────────────
@@ -936,7 +897,7 @@ if (-not $TestRepo) {
     if (Test-Path $cleanupBat) { & $cleanupBat }
 }
 
-Write-Host "`n[4/7] Building EXE + updater.exe..."
+Write-Host "`n[4/7] Building EXE..."
 # 正式建置一律使用專案鎖定的 .venv Python（$venvPython 已於發布前檢查）
 $buildScript = Join-Path $PSScriptRoot "tools\build.py"
 Invoke-VenvPython -Python $venvPython -Arguments @($buildScript) -Stage "build"
@@ -944,32 +905,12 @@ Invoke-VenvPython -Python $venvPython -Arguments @($buildScript) -Stage "build"
 $packageDir = Join-Path $PSScriptRoot "dist\GameTools_Package"
 $vpkOut = Join-Path $PSScriptRoot "dist\vpk"
 
-if (-not $TestRepo) {
-    # ── 建立 release ZIP ──────────────────────────────────────
-    Write-Host "`n[5/7] Preparing release ZIP..."
-    $fixedZip = Join-Path $PSScriptRoot "dist\GameTools_HealthMonitor.zip"
-    if (Test-Path $fixedZip) { Remove-Item $fixedZip -Force }
-    Compress-Archive -Path "$packageDir\*" -DestinationPath $fixedZip
-    Write-Host "  Created: GameTools_HealthMonitor.zip"
-
-    # ── 差異更新（delta）── 僅 stable 發版產生（preview 會斷 delta 鏈）
-    Write-Host "`n[5.5/7] Generating delta update..."
-    if ($Preview) {
-        Write-Host "  Preview: skip make_delta（delta 只對 stable 發佈）"
-    } else {
-        $makeDelta = Join-Path $PSScriptRoot "tools\make_delta.py"
-        $packageDirForDelta = Join-Path $PSScriptRoot "dist\GameTools_Package"
-        # delta 必須與 build 使用同一個 .venv Python
-        Invoke-VenvPython -Python $venvPython -Arguments @($makeDelta, $currentVersion, $baseVersion, $packageDirForDelta, (Join-Path $PSScriptRoot "dist")) -Stage "make_delta"
-    }
-}
-
-# ── Velopack 打包 ── 供 Setup.exe 安裝與自動更新（過渡期與舊 ZIP/delta 鏈並行）
+# ── Velopack 打包 ── 供 Setup.exe 安裝與自動更新（舊 ZIP/delta 更新鏈已退場，僅 Velopack）
 # preview → --channel beta；stable → 預設 channel。
 # 注意：delta nupkg 只會在同一 outputDir 有前一版 full nupkg 時產生；
 #       主倉模式每次清空 outputDir → 無 delta（用戶端退回整包下載，可接受）；
 #       TestRepo 模式保留 outputDir，連續兩輪不同版本即可實測 delta 差異更新。
-Write-Host "`n[5.6/7] Building Velopack packages..."
+Write-Host "`n[5/7] Building Velopack packages..."
 if (-not $TestRepo) {
     if (Test-Path $vpkOut) { Remove-Item $vpkOut -Recurse -Force }
 }
@@ -1042,43 +983,28 @@ if ($Preview) {
         --title "v$currentVersion (preview)" `
         --prerelease `
         --generate-notes `
-        @("$fixedZip") @($vpkAssets)
+        @($vpkAssets)
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[ERROR] gh release create 失敗（exit $LASTEXITCODE）" -ForegroundColor Red
         exit 1
     }
     Write-Host "`n========================================" -ForegroundColor Yellow
     Write-Host " Preview v$currentVersion published!" -ForegroundColor Yellow
-    Write-Host " latest_version.txt UNCHANGED — users not notified" -ForegroundColor Yellow
+    Write-Host " Beta channel — users not notified" -ForegroundColor Yellow
     Write-Host " Velopack channel: beta | assets attached" -ForegroundColor Yellow
     Write-Host "========================================" -ForegroundColor Yellow
 } else {
-    $deltaZip = Join-Path $PSScriptRoot "dist\GameTools_HealthMonitor-delta.zip"
-    if (Test-Path $deltaZip) {
-        gh release create $tagName `
-            --title "v$currentVersion" `
-            --generate-notes `
-            --draft `
-            @("$fixedZip", "$deltaZip") @($vpkAssets)
-        if ($LASTEXITCODE -ne 0) {
-            Write-Host "[ERROR] gh release create 失敗（exit $LASTEXITCODE）" -ForegroundColor Red
-            exit 1
-        }
-        Write-Host "  delta asset attached: GameTools_HealthMonitor-delta.zip"
-    } else {
-        gh release create $tagName `
-            --title "v$currentVersion" `
-            --generate-notes `
-            --draft `
-            @("$fixedZip") @($vpkAssets)
-        if ($LASTEXITCODE -ne 0) {
-            Write-Host "[ERROR] gh release create 失敗（exit $LASTEXITCODE）" -ForegroundColor Red
-            exit 1
-        }
+    gh release create $tagName `
+        --title "v$currentVersion" `
+        --generate-notes `
+        --draft `
+        @($vpkAssets)
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[ERROR] gh release create 失敗（exit $LASTEXITCODE）" -ForegroundColor Red
+        exit 1
     }
     Write-Host "`n========================================" -ForegroundColor Green
     Write-Host " Release v$currentVersion published!" -ForegroundColor Green
-    Write-Host " ZIP: GameTools_HealthMonitor.zip (legacy chain)" -ForegroundColor Green
     Write-Host " Velopack: Setup.exe + nupkg assets attached" -ForegroundColor Green
     Write-Host "========================================" -ForegroundColor Green
 }

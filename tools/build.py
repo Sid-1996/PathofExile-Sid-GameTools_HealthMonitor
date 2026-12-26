@@ -314,63 +314,6 @@ class GameToolBuilder:
             shutil.move(onefile_src, dst)
             self.log(f"Moved exe: {dst}")
 
-    def build_updater(self):
-        """Build updater_main.py → updater.exe (lightweight, no GUI deps)."""
-        source_file = os.path.join(self.project_dir, "updater_main.py")
-        if not os.path.exists(source_file):
-            self.log("updater_main.py not found, skipping updater build")
-            return True
-
-        package_dir = os.path.join(self.dist_dir, "GameTools_Package")
-        run_tag = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-        work_path = os.path.join(self.build_dir, f"pyinstaller_updater_{run_tag}")
-        spec_path = os.path.join(self.build_dir, "pyinstaller_specs")
-        os.makedirs(work_path, exist_ok=True)
-        os.makedirs(spec_path, exist_ok=True)
-
-        try:
-            cmd = [
-                sys.executable,
-                "-m",
-                "PyInstaller",
-                "--onefile",
-                "--console",
-                "--noconfirm",
-                "--workpath",
-                work_path,
-                "--specpath",
-                spec_path,
-                "--name",
-                "updater",
-                "--distpath",
-                self.dist_dir,
-                source_file,
-            ]
-
-            self.log("Building updater.exe...")
-            result = subprocess.run(cmd, cwd=self.project_dir, capture_output=True, text=True, encoding="utf-8", errors="replace")
-
-            if result.returncode != 0:
-                self.log(f"PyInstaller updater error: {result.stderr}")
-                return False
-
-            updater_src = os.path.join(self.dist_dir, "updater.exe")
-            if os.path.exists(updater_src):
-                updater_dst = os.path.join(package_dir, "updater.exe")
-                if os.path.exists(updater_dst):
-                    os.remove(updater_dst)
-                shutil.move(updater_src, updater_dst)
-                self.log(f"Built updater.exe → {updater_dst}")
-            else:
-                self.log("WARNING: updater.exe not found in dist/")
-                return False
-
-            return True
-
-        except Exception as e:
-            self.log(f"Updater build failed: {e}")
-            return False
-
     def create_installation_package(self):
         """Create installation package."""
         package_dir = os.path.join(self.dist_dir, "GameTools_Package")
@@ -392,10 +335,6 @@ class GameToolBuilder:
             (
                 os.path.join(self.src_dir, "language_packs.json"),
                 "language_packs.json",
-            ),
-            (
-                os.path.join(self.dist_dir, "GameTools_Package", "updater.exe"),
-                "updater.exe",
             ),
         ]
 
@@ -446,7 +385,6 @@ pause
 ## Package Contents
 - GameTools_HealthMonitor.exe (main app)
 - _internal/ (runtime dependencies, keep next to the exe)
-- updater.exe (auto-update helper)
 - auto_click.exe (auto-click helper)
 - auto_click.ahk (auto-click script fallback)
 - language_packs.json (language strings)
@@ -479,7 +417,6 @@ a notification will appear. Click "Download Now" to update automatically.
         #   _internal/                  (onedir 相依樹，需與 exe 同資料夾)
         #   auto_click.exe              (AutoHotkey auto-clicker)
         #   auto_click.ahk              (AutoHotkey script fallback)
-        #   updater.exe                 (Auto-update helper)
         #   language_packs.json         (Language strings)
         #   README.txt                  (Quick start)
         #   使用說明.md                 (User documentation)
@@ -522,7 +459,6 @@ a notification will appear. Click "Download Now" to update automatically.
             steps = [
                 ("Check Dependencies", self.check_dependencies),
                 ("Build main tool", self.build_main_tool),
-                ("Build updater", self.build_updater),
                 ("Create package", self.create_installation_package),
             ]
 

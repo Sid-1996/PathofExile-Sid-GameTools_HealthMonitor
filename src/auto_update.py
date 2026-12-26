@@ -1,6 +1,6 @@
 """auto_update.py — Velopack 自動更新薄包裝。
 
-取代自製 updater_core 的檢查/下載/套用三段流程：
+取代舊自製更新器的檢查/下載/套用三段流程：
 - 更新源：GitHub Releases（GithubSource）
 - 非 Velopack 安裝環境（開發原始碼、舊版 ZIP 解壓）→ create_manager() 回傳 None
 - 版本資訊以 InfoShim 暴露 .version，讓呼叫端（qt/version.py）與舊介面形狀一致
@@ -71,7 +71,7 @@ GITHUB_REPO_URL = resolve_repo_url()
 
 
 class AutoUpdateError(RuntimeError):
-    """帶語言 key 的使用者可見更新錯誤（沿用 updater_core.UpdateError 形狀）。"""
+    """帶語言 key 的使用者可見更新錯誤（與舊更新器相同的錯誤形狀）。"""
 
     def __init__(self, key, **params):
         self.key = key
