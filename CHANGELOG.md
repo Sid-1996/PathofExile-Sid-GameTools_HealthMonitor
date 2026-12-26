@@ -5,6 +5,15 @@
 格式基於 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)，
 並且本項目遵循 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)。
 
+## [Unreleased]
+
+### Refactor
+- 舊更新鏈退場：刪除 updater_core／updater_main／make_delta 與 latest_version 版本檔，發行流程不再產 ZIP/delta，僅 Velopack 分發（經舊鏈安裝者需手動重裝 Setup.exe 一次，設定保留）
+
+### Docs
+- 網站升級：互動血量模擬、像素 HUD（藥水蓄量／技能列／戰鬥舞台）、截圖藝廊與燈箱、中英雙語切換
+- 使用說明同步至現行版：環境宣告（16:9、顯示縮放 100%）、Ins 技能計時器熱鍵、連點按住說法、更新日誌段落
+
 ## [1.4.1] - 2026-11-17
 
 ### Feat

@@ -242,6 +242,14 @@ Remove-Item "$env:LOCALAPPDATA\GameTools_HealthMonitor\update_repo_override.txt"
 
 跑 `.\release.ps1` — 建正常 GitHub Release（Velopack Setup.exe/nupkg/feed）、所有用戶下次啟動被通知。
 
+### 下次正式發版待辦（交接，2026-12-27）
+
+- **現況**：v1.4.1 之後沒有 app 新功能（只有網站/文件更新與舊更新鏈退場）；下個正式版號由使用者決定（無新功能時建議 patch 版號），發版前確認 **Preview（先測）還是 stable（發所有人）**。
+- **Release notes 必加一句**：「舊更新鏈已退場：經舊版更新機制安裝者（1.3.x 或更早）請下載 Setup.exe 手動重裝一次，設定會保留。」注意舊鏈使用者**收不到**此通知（`latest_version.txt` 已刪、raw 404），只能靠網站/文件警告觸及。
+- **CHANGELOG**：已預建 `## [Unreleased]` 段落，發版時改名為正式版號＋日期（勿刪內容）。
+- **更新鏈實測證據已有**：2026-12-26/27 已用測試倉完成兩輪實測（1.4.2-test.1 安裝＋1.4.3-test.1 delta 套用、設定保留、測後還原主倉 1.4.1 並移除 override）。若正式發版前 `release.ps1`／`tools/build.py` 再有改動，須重跑兩輪（照 `REAL_MACHINE_TEST.md` Part B）。
+- **發版入口**：`.\release.ps1 -Version <x.y.z>`，勿手改任一版本欄位；發完核對 Release 資產僅 Velopack 清單（Setup.exe／*.nupkg／`releases.*.json`／`RELEASES`／`assets.*.json`），不應再有任何 ZIP/delta.zip。
+
 ### 關鍵規則
 
 * **絕不把 pre-release 發到 default channel** — `-Preview` 一律走 beta channel + GitHub Pre-release，stable 用戶不會被通知
