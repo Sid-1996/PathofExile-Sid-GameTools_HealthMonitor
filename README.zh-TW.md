@@ -123,7 +123,7 @@
 </p>
 
 <p align="center">
-  <sub>⚠️ <b>v1.2.1（含更早）請務必手動重裝</b>：舊版更新機制與新版封裝方式不相容，無法直接完成升級。請下載 <code>Sid.GameToolsHealthMonitor-win-Setup.exe</code> 重新安裝一次（設定保留），之後即可使用自動更新 · Windows 10 / 11<br>新用戶請下載 <code>Setup.exe</code>（推薦） — Users on v1.2.1 or earlier must reinstall manually with <code>Setup.exe</code></sub>
+  <sub>⚠️ <b>經舊版更新機制安裝者（1.3.x 或更早）請務必手動重裝</b>：舊更新鏈已退場無法再更新。請下載 <code>Sid.GameToolsHealthMonitor-win-Setup.exe</code> 重新安裝一次（設定保留），之後即可使用自動更新 · Windows 10 / 11<br>新用戶請下載 <code>Setup.exe</code>（推薦） — Users who installed via the legacy updater (1.3.x or earlier) must reinstall manually with <code>Setup.exe</code></sub>
 </p>
 
 ---
@@ -193,12 +193,10 @@ src/
   usage_tracker.py           # Usage time tracking
   window_key_sender.py       # Window-focus key sending
   auto_update.py             # Velopack GithubSource 更新引擎（主鏈，≥ v1.2.4-test）
-  updater_core.py            # Legacy update engine（過渡期保留，待刪除）
   language_packs.json        # UI strings
 scripts/                     # One-click workflows
 tools/build.py               # Build pipeline (PyInstaller onedir + 旁置資源)
 docs/                        # User/developer docs
-updater_main.py              # Standalone updater (Legacy, 過渡期保留)
 pyproject.toml               # 專案 metadata 與依賴宣告
 uv.lock                      # 受版本控制的依賴鎖定檔（uv sync --locked）
 release.ps1                  # One-click publish (stable / -Preview / -TestRepo)

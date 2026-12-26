@@ -162,9 +162,9 @@ commit 訊息格式：`feat` / `fix` / `refactor` / `docs` / `chore` + 冒號 + 
 * **正式版本更新入口：`\.\release.ps1 -Version <x.y.z>`**。
 * **不得手動只修改其中一個版本欄位**：衍生欄位（`pyproject.toml` 的 `[project].version`、`[tool.commitizen].version`、`uv.lock` 專案條目）一律由 `release.ps1` 同步；手改會被發布前一致性閘門擋下，並使 `uv sync --locked` 失效。
 * **`uv.lock` 受 Git 追蹤**：`uv sync --locked` 是主要且唯一保證可重現的安裝方式；`scripts/requirements.txt` 只是**未鎖定的備援清單**（`>=`），不得宣稱與 lockfile 等價。改動 `pyproject.toml` 依賴後必須重新 `uv lock` 並把 lockfile 一起提交，否則 CI 的 `uv sync --locked` 會直接失敗。
-* **Dual-track 版本檢查**：≤ v1.2.0 走 GitHub API `/releases/latest`；≥ v1.2.1 走 `latest_version.txt`（raw.githubusercontent，無 API 限制）。GitHub API 只回傳非 pre-release、非 draft 的 release。
+* **舊更新鏈已退場（v1.4.1 之後的發行流程）**：`updater_core.py`／`updater_main.py`／`tools/make_delta.py`／`latest_version*.txt` 已刪除，`release.ps1` 不再產 ZIP/delta、不再寫版本檔；≤1.3.x 經舊鏈安裝者須手動下載 Setup.exe 重裝一次（文件警告門檻已同步至「經舊版更新機制安裝者」）。
 * **Velopack 更新鏈（已為預設分發，≥ v1.2.4-test 驗證通過）**：Setup.exe 安裝 → `auto_update.py` 經 `GithubSource` 檢查 GitHub Releases 的 nupkg 資產 → 下載（delta 自動處理）→ 重啟套用。channel 模型：stable＝預設 channel、搶先版＝beta channel（`--channel beta`）；client 端 config `"allow_prerelease": true` 對應 `ExplicitChannel("beta")`。
-* **過渡期雙軌**：release.ps1 同時上傳舊鏈資產（ZIP + latest_version.txt + make_delta）與 Velopack 資產（Setup.exe + nupkg + feed 三件套 `releases.*.json`/`RELEASES`/`assets.*.json`）。**方案 A 遷移**：v1.3.0 為最後一版支援舊鏈更新的版本，其 release notes 請用戶改下載 Setup.exe 安裝一次；過渡期結束後（v1.4+）刪除 `updater_main.py`、`tools/make_delta.py`、`latest_version*.txt` 機制與 `updater_core.py` 主體。
+* **Velopack 為唯一分發**：release.ps1 只上傳 Velopack 資產（Setup.exe + nupkg + feed 三件套 `releases.*.json`/`RELEASES`/`assets.*.json`）。
 
 ### 版本更新流程（`release.ps1 -Version`）
 
@@ -189,7 +189,7 @@ release.ps1 -Version 1.5.0
 * **版本同步可重跑**：只要帶 `-Version`，`release.ps1` 就會完整跑一次「同步 + `uv lock` + 一致性驗證」（同步本身冪等）。舊版以「版本是否變化」決定是否同步，導致 `uv lock` 失敗後用同一命令重試會跳過同步、閘門永久失敗——已修正。
 * **版本同步失敗會回滾**：同步前先做位元組級備份（`src/_version.py` / `pyproject.toml` / `uv.lock`，保留 BOM / 換行 / 原始編碼），任一步失敗即還原原始位元組（原本不存在的 `uv.lock` 會被移除），並寫出失敗報告到 `%TEMP%\GameTools_HealthMonitor\release_failures\`。回滾失敗時明確列出未還原的檔案，且不進入 staging。
 * **同步成功後的發布階段失敗不回滾版本欄位**：build / Velopack / commit / tag / push / gh release 失敗時保留一致的版本狀態，僅輸出失敗階段與安全重試方式。
-* `latest_version.txt` / `latest_version_prerelease.txt` 一律以 **UTF-8 無 BOM** 寫入（Windows PowerShell 5.1 與 PowerShell 7 位元組完全一致）。帶 BOM 的版本檔會讓舊版 `_parse_version()` 解析失敗而偵測不到更新。
+* **版本檔已廢除**：`latest_version.txt` / `latest_version_prerelease.txt` 不再存在也不再寫入，舊鏈 `_parse_version()` 已隨 `updater_core.py` 刪除；不要重新引入雙軌版本檔。
 
 ### 測試倉發版（`-TestRepo`，發版前實測）
 
@@ -233,20 +233,19 @@ Remove-Item "$env:LOCALAPPDATA\GameTools_HealthMonitor\update_repo_override.txt"
 ### Pre-release 測試（不通知用戶）
 
 1. `_version.py` 設 pre-release（如 `1.2.2-beta`）
-2. `.\release.ps1 -Preview` — 建 EXE、vpk pack（beta channel）、建 GitHub **Pre-release**、只更新 `latest_version_prerelease.txt`
-3. `latest_version.txt` 不動 → 現有用戶看不到
+2. `.\release.ps1 -Preview` — 建 EXE、vpk pack（beta channel）、建 GitHub **Pre-release**
+3. beta channel 資產只有 `allow_prerelease` 用戶看得到 → 現有用戶看不到
 4. 你的 config `"allow_prerelease": true` → 偵測到 pre-release（beta channel），測試完整下載流程
-5. 穩定後：`_version.py` = `1.2.2`，跑 `.\release.ps1`（一般）→ 更新 `latest_version.txt` → 通知所有用戶
+5. 穩定後：`_version.py` = `1.2.2`，跑 `.\release.ps1`（一般，default channel）→ 通知所有用戶
 
 ### 穩定發版
 
-跑 `.\release.ps1` — 更新 `latest_version.txt`、建正常 GitHub Release（含 Velopack Setup.exe/nupkg）、所有用戶下次啟動被通知。
+跑 `.\release.ps1` — 建正常 GitHub Release（Velopack Setup.exe/nupkg/feed）、所有用戶下次啟動被通知。
 
 ### 關鍵規則
 
-* **絕不把 pre-release 版本寫進 `latest_version.txt`** — 這會通知所有用戶
+* **絕不把 pre-release 發到 default channel** — `-Preview` 一律走 beta channel + GitHub Pre-release，stable 用戶不會被通知
 * `allow_prerelease` config 預設 `false` — 只有開發者應為測試設為 `true`
-* `_parse_version()` 讓 pre-release 低於 stable（`1.2.2-beta` < `1.2.2`）（舊鏈專屬；Velopack 用 SemVer 原生比較）
 * Velopack 只接受 SemVer 3 段版本（可帶 `-beta` 後綴），不能四段
 * Velopack delta nupkg 只在同一 outputDir 存在前一版 full nupkg 時產生；`cleanup.bat` 清 dist 後首版無 delta，用戶端自動退回整包下載
 * 使用者提到「發版 / release / 測試更新 / 不通知用戶 / pre-release」時：確認要 **Preview（先測）** 還是 **stable（發所有人）**，並提醒 `-Preview` flag 與 `allow_prerelease` config。
@@ -255,9 +254,9 @@ Remove-Item "$env:LOCALAPPDATA\GameTools_HealthMonitor\update_repo_override.txt"
 
 ## 打包規則（Critical）
 
-* `tools/build.py` 從 `src/` 與 `docs/` 收集 assets。建出內容：`GameTools_HealthMonitor.exe`、`auto_click.exe`、`updater.exe`、`language_packs.json`、`使用說明.md`、`啟動工具.bat`、`README.txt`。
-* `updater_main.py` 建為 `updater.exe`（輕量、無 GUI deps）。（過渡期保留；Velopack 接管後刪除）
-* **velopack 打包**：套件只含 `velopack.pyd` 原生擴充，PyInstaller import 分析會自動帶入，build.py 無需額外處理；發版時 `vpk pack`（release.ps1 [5.6]）以 `dist/GameTools_Package` 為 packDir 產生 Setup.exe / nupkg。
+* `tools/build.py` 從 `src/` 與 `docs/` 收集 assets。建出內容：`GameTools_HealthMonitor.exe`、`auto_click.exe`、`language_packs.json`、`使用說明.md`、`啟動工具.bat`、`README.txt`。
+* 舊 `updater.exe` 已退場：不打包、不產出（Velopack 接管安裝/更新）。
+* **velopack 打包**：套件只含 `velopack.pyd` 原生擴充，PyInstaller import 分析會自動帶入，build.py 無需額外處理；發版時 `vpk pack`（release.ps1 [5/7]）以 `dist/GameTools_Package` 為 packDir 產生 Setup.exe / nupkg。
 * **Velopack feed 必上傳**：每個 GitHub Release 須含 `releases.*.json` + `RELEASES` + `assets.*.json`（`release.ps1:159-168` 白名單），缺一即 `Found 0 release(s)`（2026-08-27 已修復）。
 * **PS 5.1 地雷**：`Join-Path` 僅支援二段，`src/_version.py` 類路徑一律寫 `Join-Path $PSScriptRoot "src\_version.py"` 單串，避免 `PositionalParameterNotFound`（`release.ps1` 多處已修）。
 * **Windows 批次檔地雷**：`.bat` 必須以 **CRLF** 儲存——`cmd.exe` 解析 LF-only 的批次檔會錯亂（括號區塊與 `goto` 失效、錯誤訊息整行被吞掉）。另兩條：`if` 區塊內的 `echo` 不得含裸的 `( )` 或 `!`（會誤判區塊邊界，甚至把「已安裝」誤判成「找不到」）；以批次檔形式的外部命令必須用 `call` 呼叫，否則會奪走整個腳本控制權（無訊息直接結束）。

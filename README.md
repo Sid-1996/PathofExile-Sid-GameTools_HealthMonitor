@@ -121,7 +121,7 @@
 </p>
 
 <p align="center">
-  <sub>⚠️ <b>Users on v1.2.1 or earlier must reinstall manually</b>: the old updater is incompatible with the new packaging and cannot complete the upgrade. Download <code>Sid.GameToolsHealthMonitor-win-Setup.exe</code> and reinstall once (settings are preserved); in-app updates work from then on · Windows 10 / 11<br>New users: download <code>Setup.exe</code> (recommended)</sub>
+  <sub>⚠️ <b>Users who installed via the legacy updater (1.3.x or earlier) must reinstall manually</b>: the legacy update chain has been retired and can no longer update you. Download <code>Sid.GameToolsHealthMonitor-win-Setup.exe</code> and reinstall once (settings are preserved); in-app updates work from then on · Windows 10 / 11<br>New users: download <code>Setup.exe</code> (recommended)</sub>
 </p>
 
 ---
@@ -191,12 +191,10 @@ src/
   usage_tracker.py           # Usage time tracking
   window_key_sender.py       # Window-focus key sending
   auto_update.py             # Velopack GithubSource update engine (main, >= v1.2.4-test)
-  updater_core.py            # Legacy update engine (transitional, pending removal)
   language_packs.json        # UI strings
 scripts/                     # One-click workflows
 tools/build.py               # Build pipeline (PyInstaller onedir + sidecar resources)
 docs/                        # User/developer docs
-updater_main.py              # Standalone updater (Legacy, transitional)
 pyproject.toml               # Project metadata + dependency declarations
 uv.lock                      # Tracked dependency lockfile (uv sync --locked)
 release.ps1                  # One-click publish (stable / -Preview / -TestRepo)
